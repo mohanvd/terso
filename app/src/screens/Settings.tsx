@@ -146,7 +146,7 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
 
   const updateLine =
     updates.status === 'ready'
-      ? `Terso ${updates.version} is ready. It is installed when you restart.`
+      ? `Terso ${updates.version} is ready. It is installed when you close Terso.`
       : updates.status === 'downloading'
         ? `Downloading Terso ${updates.version}${updates.progress != null ? `, ${Math.round(updates.progress * 100)}%` : ''}.`
         : updates.status === 'checking'
@@ -179,7 +179,7 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
       {isDesktop() && (
         <SettingsGroup
           title="Updates"
-          footnote="Terso checks each time it starts, downloads in the background, and installs the update the next time you restart it. Never during a film."
+          footnote="Terso checks each time it starts, downloads in the background, and installs the update when you close it. Never during a film."
         >
           <Row label="Version" description={updateLine} keywords="update upgrade version download">
             {updates.status === 'ready' && (

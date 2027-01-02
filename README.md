@@ -52,7 +52,7 @@ Only do this for a copy from the address above or from this repository's
 on in Windows Security, it blocks the installer and offers no way past.
 
 Terso updates itself: new releases are downloaded in the background and
-applied the next time you restart it. Each one is checked against Terso's own key
+applied when you close it. Each one is checked against Terso's own key
 before it is installed. To make it the player for a kind of file,
 right-click one, choose **Open with** > **Choose another app**, pick
 **Terso** and tick **Always**. Windows reserves that choice for you, so an
@@ -219,7 +219,8 @@ Seven things are worth knowing, because none of them has anywhere to say so:
   an "Open with" entry rather than through Tauri's `APP_ASSOCIATE`, and the folder
   and registry keys keep the name Cadence, so that it upgrades in place.
   Each is commented in place. It has to be re-pinned when the CLI is upgraded.
-- The updater runs that same installer with `/P /R /UPDATE`. Anything done to
+- The updater runs that same installer with `/P /R /UPDATE`, and without `/R` when
+  Terso is being closed, so that it is not started again. Anything done to
   the template has to leave those working. The `Installer` workflow proves the
   registry half of that on every change to the template: it builds the
   installer, upgrades the last release to it, uninstalls, and checks what each
