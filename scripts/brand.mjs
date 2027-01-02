@@ -263,7 +263,7 @@ function bmp({ width, height, data }) {
   const [width, height] = lockup.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
   const ground = svg(width, height, lockup.replace(/^[^]*?<\/title>|<\/svg>\s*$/g, ''));
   for (const scale of [100, 125, 150, 175, 200, 250, 300]) {
-    write(at('src-tauri', 'installer', `lockup-${scale}.bmp`), bmp(pixels(ground, Math.round(1.68 * scale))));
+    write(at('src-tauri', 'installer', `lockup-${scale}.bmp`), bmp(pixels(ground, Math.round(2.4 * scale))));
   }
 }
 

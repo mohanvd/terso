@@ -8,6 +8,11 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The installer is one window with the name in the middle: no title bar, no
+  frame, round corners on Windows 11.
+
 ### Fixed
 
 - The uninstaller has Tape's icon, not the installer tool's own.
