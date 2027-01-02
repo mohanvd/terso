@@ -36,7 +36,7 @@
   --color-fg-subtle: var(--cd-text-subtle);
 
   /* Playhead, active toggles, focus rings, and the one primary action on a
-     screen. Clay unless the viewer picks another. */
+     screen. Bone unless the viewer picks another. */
   --color-accent: var(--cd-accent);
   --color-accent-hover: var(--cd-accent-hover);
   --color-accent-fg: var(--cd-accent-ink);

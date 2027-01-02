@@ -15,13 +15,13 @@
 
 !define WINDOW_GROUND 0x161513 ; --cd-bg
 !define WINDOW_TRACK 0x34312D  ; --cd-line
-!define WINDOW_ACCENT 0xD97757   ; --cd-accent
+!define WINDOW_ACCENT 0xF1EDE5   ; --cd-accent
 !define WINDOW_MUTED 0xABA59C  ; --cd-text-muted
 
 ; The same colours for calls that want them blue first.
 !define WINDOW_GROUND_BGR 0x131516
 !define WINDOW_TRACK_BGR 0x2D3134
-!define WINDOW_ACCENT_BGR 0x5777D9
+!define WINDOW_ACCENT_BGR 0xE5EDF1
 !define WINDOW_MUTED_BGR 0x9CA5AB
 
 Var WindowScale ; what Windows is set to, in percent

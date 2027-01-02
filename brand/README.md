@@ -138,22 +138,25 @@ belongs to it.
 | `--cd-ink-400` | `#ABA59C` | muted text |
 | `--cd-ink-100` | `#F1EDE5` | text |
 
-### Clay, the accent
+### Clay, the brand
 
-`--cd-tape` is `#D97757`, `#E58C6E` when hovered and `#C4633F` when pressed. It is
-for the one primary action on a screen, the playhead, a switch that is on and the
-focus ring. If a screen has two clay buttons, one of them is wrong. Words on clay
-are ink-950; cream is 2.7:1 on it, which only the mark is large enough for.
+`--cd-tape` is `#D97757`. In the player it is the mark in the corner and nothing
+else: no button, playhead, switch or line of text wears it. Outside the player, on
+a card, a banner or a page, it is the ground, flat and large, with cream
+(`#F7F0E4`) on it and never black.
 
-On anything that is not the player, a card, a banner, a page, the grounds are clay
-and cream (`#F7F0E4`), flat and large, and never black.
+### Bone, the accent
+
+`--cd-bone` is `#F1EDE5`, white when hovered and `#DAD5CA` when pressed. It is for
+the one primary action on a screen, the playhead, a switch that is on and the focus
+ring. If a screen has two bone buttons, one of them is wrong. Words on bone are
+ink-950. The colour in the window comes from what is playing.
 
 ### What a viewer can change
 
-Settings offers seven other accents and two other
-backgrounds, True black and Slate. They rewrite the roles in
-`app/src/store/appearanceStore.ts` and nothing else. Clay on Midnight is the
-default, and the only pair the brand uses anywhere else.
+Settings offers seven other accents and two other backgrounds, True black and
+Slate. They rewrite the roles in `app/src/store/appearanceStore.ts` and nothing
+else. Bone on Midnight is the default.
 
 ### State
 

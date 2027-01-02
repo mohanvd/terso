@@ -11,7 +11,7 @@ const ink = {
   line: 'var(--cd-line-strong, #433F3A)',
   text: 'var(--cd-text, #F1EDE5)',
   muted: 'var(--cd-text-muted, #ABA59C)',
-  accent: 'var(--cd-accent, #D97757)',
+  accent: 'var(--cd-accent, #F1EDE5)',
   accentInk: 'var(--cd-accent-ink, #161513)',
 };
 

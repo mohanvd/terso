@@ -13,7 +13,7 @@
  * (`--cd-surface-2`, `--cd-text-muted`) and are the only thing components read.
  *
  * These are the values Tape ships with: the Midnight background and the
- * Clay accent. The other backgrounds and accents a viewer can choose in
+ * Bone accent. The other backgrounds and accents a viewer can choose in
  * Settings rewrite the roles, in `app/src/store/appearanceStore.ts`.
  */
 
@@ -38,11 +38,13 @@
   --cd-ink-50: #FFFFFF;
 
   /* ── Clay: the brand's one colour ──
-     Flat and loud on the icon, and the one accent in the window. Words on it
-     are ink; only the mark is cream on it, and only large. */
+     The mark, and nothing a person presses. */
   --cd-tape: #D97757;
-  --cd-tape-hover: #E58C6E;
-  --cd-tape-pressed: #C4633F;
+
+  /* ── Bone: what is pressed, and what is playing ── */
+  --cd-bone: #F1EDE5;
+  --cd-bone-hover: #FFFFFF;
+  --cd-bone-pressed: #DAD5CA;
 
   /* ── State ──
      Each at the accent's lightness, so none of them shouts over another. */
@@ -73,15 +75,15 @@
   --cd-text-disabled: var(--cd-ink-600);
 
   /* ── Roles: accent ──
-     For the primary action, the playhead and the focus ring. Clay, unless
+     For the primary action, the playhead and the focus ring. Bone, unless
      the viewer picks another in Settings. */
-  --cd-accent: var(--cd-tape);
-  --cd-accent-hover: var(--cd-tape-hover);
-  --cd-accent-pressed: var(--cd-tape-pressed);
-  --cd-accent-text: var(--cd-tape);
+  --cd-accent: var(--cd-bone);
+  --cd-accent-hover: var(--cd-bone-hover);
+  --cd-accent-pressed: var(--cd-bone-pressed);
+  --cd-accent-text: var(--cd-bone);
   --cd-accent-ink: var(--cd-ink-950);
-  --cd-accent-soft: rgb(217 119 87 / 0.14);
-  --cd-accent-ring: var(--cd-tape);
+  --cd-accent-soft: rgb(241 237 229 / 0.10);
+  --cd-accent-ring: var(--cd-bone);
 
   /* ── Roles: live ──
      Set on the window from the sleeve of whatever is playing. These are the
