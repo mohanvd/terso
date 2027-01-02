@@ -1,4 +1,4 @@
-const REPO = 'https://github.com/mohanvd/terso';
+const REPO = 'https://github.com/mohanvd/tape';
 
 export const REPO_URL = REPO;
 export const RELEASES_URL = `${REPO}/releases`;

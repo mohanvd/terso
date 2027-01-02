@@ -1,9 +1,9 @@
 {
-  "name": "terso-site",
+  "name": "tape-site",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.14.0",
   "type": "module",
-  "description": "terso.mohanadtarek.com, the page that hands you the player.",
+  "description": "tape.mohanadtarek.com, the page that hands you the player.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
