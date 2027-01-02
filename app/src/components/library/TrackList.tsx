@@ -338,7 +338,8 @@ function Header({
   return (
     <thead
       className={cn(
-        'sticky top-0 z-10 text-[12px] text-fg-subtle transition-colors duration-[360ms]',
+        // Over the page's own top padding, which rows would show through.
+        'sticky -top-1 z-10 text-[12px] text-fg-subtle transition-colors duration-[360ms]',
         '[&_th]:border-b [&_th]:border-line [&_th]:p-0 [&_th]:pr-3 [&_th]:text-left [&_th]:font-normal [&_th:first-child]:pl-3',
         ground,
       )}

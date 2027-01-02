@@ -8,6 +8,12 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.2] - 2027-01-02
+
+### Fixed
+
+- Songs no longer show in a strip above the heading of their list while it scrolls.
+
 ## [0.13.1] - 2027-01-02
 
 ### Added
@@ -1138,7 +1144,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/terso/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/mohanvd/terso/compare/v0.13.2...HEAD
+[0.13.2]: https://github.com/mohanvd/terso/releases/tag/v0.13.2
 [0.13.1]: https://github.com/mohanvd/terso/releases/tag/v0.13.1
 [0.13.0]: https://github.com/mohanvd/terso/releases/tag/v0.13.0
 [0.12.0]: https://github.com/mohanvd/terso/releases/tag/v0.12.0
