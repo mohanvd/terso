@@ -8,6 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.0] - 2027-01-02
+
 ### Added
 
 - **Remove from Terso.** Right click a film, a song, an album, an artist, a series
@@ -1125,7 +1127,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/terso/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/mohanvd/terso/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/mohanvd/terso/releases/tag/v0.13.0
 [0.12.0]: https://github.com/mohanvd/terso/releases/tag/v0.12.0
 [0.11.0]: https://github.com/mohanvd/terso/releases/tag/v0.11.0
 [0.10.2]: https://github.com/mohanvd/cadence/releases/tag/v0.10.2
