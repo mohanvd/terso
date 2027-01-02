@@ -64,6 +64,13 @@ export const captureFilm = async (): Promise<void> => {
 export const placeFilm = (): void => {};
 export const closeFilm = (session: number): void => void shell.closed.push(session);
 
+/** What is done when the window is closed, once something asks for it. */
+export const closing = { last: null as (() => Promise<void>) | null };
+export const onClosing = (last: () => Promise<void>) => {
+  closing.last = last;
+  return () => {};
+};
+
 export const isDesktop = (): boolean => true;
 export const probeMedia = async () => shell.probe;
 export const mediaEndpoint = async () => (shell.ffmpeg ? { base: '', token: '' } : null);

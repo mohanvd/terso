@@ -8,6 +8,15 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The sidebar says when an update is ready, with a button that restarts into it.
+
+### Fixed
+
+- **An update is installed when Terso is closed.** Settings said so, but only its
+  own button did it, and closing Terso threw the download away.
+
 ## [0.13.0] - 2027-01-02
 
 ### Added

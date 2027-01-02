@@ -25,6 +25,7 @@ import { useLibraryStore } from '@/store/libraryStore';
 import { notify, reasonOf } from '@/store/noticeStore';
 import { usePlaylistStore, type Playlist } from '@/store/playlistStore';
 import { useSession } from '@/store/sessionStore';
+import { useUpdates } from '@/store/updateStore';
 import { useView, useViewStore } from '@/store/viewStore';
 import { useWhereStore } from '@/store/whereStore';
 
@@ -49,6 +50,7 @@ export function Sidebar() {
   const { page, settings } = useView();
   const { folders, sorted, songs, missing, gone, scanning, progress } = useLibraryStore();
   const lists = usePlaylistStore((state) => state.lists);
+  const update = useUpdates((state) => (state.status === 'ready' ? state.version : null));
   const { visit, setSettings } = useViewStore.getState();
 
   const go = (section: Section, id: string | null = null) => () => {
@@ -134,6 +136,16 @@ export function Sidebar() {
         <p role="status" className="truncate px-2.5 py-2 text-[12px] text-fg-subtle tabular-nums max-[899px]:sr-only">
           {progress ? `Reading ${progress.done} of ${progress.total}` : 'Looking through your folders'}
         </p>
+      )}
+      {update && (
+        <Row
+          icon="download"
+          label="Restart to update"
+          hint={`Terso ${update} is ready. It is also installed when you close Terso.`}
+          current={false}
+          className="mb-1 bg-accent text-accent-fg hover:bg-accent-hover hover:text-accent-fg"
+          onClick={() => void useUpdates.getState().install()}
+        />
       )}
       <Row
         icon="settings"

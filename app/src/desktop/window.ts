@@ -7,6 +7,29 @@ export const minimise = (): void => void (isDesktop() && getCurrentWindow().mini
 export const toggleMaximise = (): void => void (isDesktop() && getCurrentWindow().toggleMaximize());
 export const closeWindow = (): void => void (isDesktop() && getCurrentWindow().close());
 
+/** Longer than an installer takes to start. */
+const LAST_MS = 20_000;
+
+/**
+ * Do one last thing when the window is closed.
+ *
+ * The window goes at once and the work is done behind it. It is closed for real
+ * afterwards whatever happened: a hidden window that stayed would keep Terso
+ * from being opened again.
+ */
+export const onClosing = (last: () => Promise<void>): (() => void) =>
+  until(() => {
+    const win = getCurrentWindow();
+    return win.onCloseRequested(async () => {
+      try {
+        await win.hide();
+        await Promise.race([last(), new Promise((done) => window.setTimeout(done, LAST_MS))]);
+      } catch (err) {
+        console.warn('Closing:', err);
+      }
+    });
+  });
+
 /**
  * Offer Windows 11's Snap Layouts for this window.
  *
