@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { container, page, until } from '../test/page.ts';
 
-// As an older Terso left it, when there was one speed for everything.
+// As an older Tape left it, when there was one speed for everything.
 localStorage.setItem('cadence-speed', '2');
 localStorage.setItem('cadence-course-speeds', JSON.stringify({ 'd:\\physics': 1.5 }));
 

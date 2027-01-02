@@ -62,8 +62,8 @@ mod tests {
 
     #[test]
     fn a_block_with_no_end_is_read_to_its_edge() {
-        let block: Vec<u16> = "Terso".encode_utf16().collect();
-        assert_eq!(until_nul(&block), "Terso");
+        let block: Vec<u16> = "Tape".encode_utf16().collect();
+        assert_eq!(until_nul(&block), "Tape");
         assert_eq!(until_nul(&[]), "");
     }
 }

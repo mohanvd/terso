@@ -34,7 +34,7 @@ test('a file FFmpeg cannot read either is called damaged', async () => {
 test('a file is not called damaged when there was no FFmpeg to ask', async () => {
   shell.probe = null;
   shell.ffmpeg = false;
-  assert.equal(await refusalOf('Odd.mp4'), 'This file is in a format Terso cannot play.');
+  assert.equal(await refusalOf('Odd.mp4'), 'This file is in a format Tape cannot play.');
   shell.ffmpeg = true;
 });
 

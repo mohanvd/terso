@@ -723,7 +723,7 @@ export function PlayerSurface({
                         : void forgetFiles([path])
                     }
                   >
-                    Remove from Terso
+                    Remove from Tape
                   </Button>
                 )}
                 {lost === 'away' && (

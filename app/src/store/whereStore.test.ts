@@ -93,7 +93,7 @@ test('what a playlist names and the library has not got can be seen and removed'
   assert.deepEqual(kept.playlists[0]!.paths, [SONGS[1]]);
 });
 
-test('a file taken out of Terso is out of every list', async () => {
+test('a file taken out of Tape is out of every list', async () => {
   const song = { path: SONGS[0]!, title: 'One', artist: '', album: '' } as (typeof kept.library.songs)[number];
   kept.library = { folders: ['D:\\Music'], kinds: {}, hidden: [], songs: [song], videos: [] };
   kept.playlists = [{ id: 'a', name: 'Road', paths: SONGS } as (typeof kept.playlists)[number]];
@@ -151,7 +151,7 @@ test('a song that is gone is said to be, with a way to remove it', async () => {
   session().failed();
   const notice = useNotices.getState().notices.at(-1)!;
   assert.match(notice.message, /no longer where it was/);
-  assert.equal(notice.action?.label, 'Remove from Terso');
+  assert.equal(notice.action?.label, 'Remove from Tape');
   notice.action!.run();
   await until('it to be forgotten', () => !history().entries.some(({ path }) => path === SONGS[0]));
 });

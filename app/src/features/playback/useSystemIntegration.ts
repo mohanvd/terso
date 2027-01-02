@@ -47,7 +47,7 @@ export function useMediaSession(
       /* Who it is by when the file says so, and the program's own name when it
          does not. A panel with an empty line where the artist goes reads as
          something that failed to load rather than as a file with no tags. */
-      artist: subtitle || 'Terso',
+      artist: subtitle || 'Tape',
       album,
     });
 

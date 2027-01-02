@@ -8,7 +8,7 @@ interface PlaysState {
   add: (key: string) => void;
   /** A file was renamed or moved. */
   move: (from: string, to: string) => void;
-  /** These were taken out of Terso. */
+  /** These were taken out of Tape. */
   forget: (keys: ReadonlySet<string>) => void;
   clear: () => void;
 }

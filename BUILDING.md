@@ -1,6 +1,6 @@
-# Building Terso
+# Building Tape
 
-Notes for working on Terso itself, here so that a machine set up from
+Notes for working on Tape itself, here so that a machine set up from
 scratch, or a decision made a year ago, does not have to be reconstructed from
 memory.
 
@@ -52,7 +52,7 @@ CI runs all six. It is quicker to find out locally.
 Dependabot leaves Tauri's minor versions alone, because three things have to
 move together: the `@tauri-apps` packages, the crates, and
 `src-tauri/installer/installer.nsi`, which is the CLI's own template with our
-changes in it. Each change is marked "Terso" there. Then run the `Installer`
+changes in it. Each change is marked "Tape" there. Then run the `Installer`
 workflow.
 
 ## Commits
@@ -61,7 +61,7 @@ workflow.
 `feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, `chore:`. The changelog is
 written from them, so the subject line is read by people, not just by tooling.
 
-## What Terso is
+## What Tape is
 
 A narrow shape, kept deliberately. These are the rules a feature is measured
 against, and they are worth rereading before adding one.

@@ -1,12 +1,24 @@
 # Changelog
 
-All notable changes to Terso are recorded here. It was called Cadence up to
-0.10.2, and the entries for those versions keep the name.
+All notable changes to Tape are recorded here. It was called Cadence up to 0.10.2
+and Terso up to 0.13.2, and the entries for those versions keep those names.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.14.0] - 2027-01-02
+
+### Changed
+
+- **Terso is now Tape.** The same player with a new name, and it updates itself to
+  it as it would to any version. The library, history, playlists and settings stay
+  where they are, and the shortcuts change their name with it. Links to the old
+  site and the old downloads keep working.
+- **A new mark.** A cassette with a play button for its second reel, in one flat
+  clay, on the icon, in the corner of the window and in the installer. Buttons and
+  the playhead stay bone, and the black behind them is a little warmer.
 
 ## [0.13.2] - 2027-01-02
 
@@ -1144,7 +1156,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/terso/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/mohanvd/tape/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/mohanvd/tape/releases/tag/v0.14.0
 [0.13.2]: https://github.com/mohanvd/terso/releases/tag/v0.13.2
 [0.13.1]: https://github.com/mohanvd/terso/releases/tag/v0.13.1
 [0.13.0]: https://github.com/mohanvd/terso/releases/tag/v0.13.0

@@ -56,7 +56,7 @@ pub fn plays_move(plays: tauri::State<'_, Plays>, from: String, to: String) -> R
     })
 }
 
-/// Songs were taken out of Terso, and are counted from nothing if they return.
+/// Songs were taken out of Tape, and are counted from nothing if they return.
 #[tauri::command(async)]
 pub fn plays_forget(plays: tauri::State<'_, Plays>, keys: Vec<String>) -> Result<(), String> {
     plays.change(|counts| counts.retain(|key, _| !keys.contains(key)))

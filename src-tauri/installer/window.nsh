@@ -13,16 +13,16 @@
 ; Included before the sections, because the archive is one solid block: a
 ; bitmap filed behind FFmpeg would have to wait for FFmpeg to be unpacked.
 
-!define WINDOW_GROUND 0x0E0F11 ; --cd-bg
-!define WINDOW_TRACK 0x26282D  ; --cd-line
-!define WINDOW_BONE 0xF0EFEA   ; --cd-accent
-!define WINDOW_MUTED 0xA0A3AA  ; --cd-text-muted
+!define WINDOW_GROUND 0x161513 ; --cd-bg
+!define WINDOW_TRACK 0x34312D  ; --cd-line
+!define WINDOW_ACCENT 0xF1EDE5   ; --cd-accent
+!define WINDOW_MUTED 0xABA59C  ; --cd-text-muted
 
 ; The same colours for calls that want them blue first.
-!define WINDOW_GROUND_BGR 0x110F0E
-!define WINDOW_TRACK_BGR 0x2D2826
-!define WINDOW_BONE_BGR 0xEAEFF0
-!define WINDOW_MUTED_BGR 0xAAA3A0
+!define WINDOW_GROUND_BGR 0x131516
+!define WINDOW_TRACK_BGR 0x2D3134
+!define WINDOW_ACCENT_BGR 0xE5EDF1
+!define WINDOW_MUTED_BGR 0x9CA5AB
 
 Var WindowScale ; what Windows is set to, in percent
 Var WindowBar
@@ -134,7 +134,7 @@ Function WindowShow
     File "/oname=$PLUGINSDIR\lockup.bmp" "${WINDOW_ART}\lockup-100.bmp"
   ${EndIf}
   ; SS_BITMAP | SS_CENTERIMAGE. Its words are for a screen reader.
-  !insertmacro WINDOW_ADD $WindowName "STATIC" "${PRODUCTNAME}" 0x20E 0 48 400 50
+  !insertmacro WINDOW_ADD $WindowName "STATIC" "${PRODUCTNAME}" 0x20E 0 42 400 62
   SetCtlColors $WindowName "" ${WINDOW_GROUND}
   ; IMAGE_BITMAP, LR_LOADFROMFILE, then STM_SETIMAGE
   System::Call 'user32::LoadImage(p 0, t "$PLUGINSDIR\lockup.bmp", i 0, i 0, i 0, i 0x10) p .r0'
@@ -150,7 +150,7 @@ Function WindowShow
   ; SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED
   System::Call 'user32::SetWindowPos(p $WindowBar, p 0, i 0, i 0, i 0, i 0, i 0x37)'
   SendMessage $WindowBar 0x2001 0 ${WINDOW_TRACK_BGR} ; PBM_SETBKCOLOR
-  SendMessage $WindowBar 0x409 0 ${WINDOW_BONE_BGR}   ; PBM_SETBARCOLOR
+  SendMessage $WindowBar 0x409 0 ${WINDOW_ACCENT_BGR}   ; PBM_SETBARCOLOR
   ; PBM_SETMARQUEE. It steps the same few pixels whatever the scale is, so a
   ; longer bar is stepped more often.
   IntOp $0 2000 / $WindowScale

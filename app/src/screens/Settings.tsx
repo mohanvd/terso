@@ -53,7 +53,7 @@ import { fold } from '@/lib/search';
 import { notify, reasonOf } from '@/store/noticeStore';
 
 /**
- * Settings: everything Terso can be told, in one place.
+ * Settings: everything Tape can be told, in one place.
  *
  * It lies over whatever is open, so the size of the subtitles can be chosen
  * with the film they are for waiting behind it. The player's own menu stays, as
@@ -146,9 +146,9 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
 
   const updateLine =
     updates.status === 'ready'
-      ? `Terso ${updates.version} is ready. It is installed when you close Terso.`
+      ? `Tape ${updates.version} is ready. It is installed when you close Tape.`
       : updates.status === 'downloading'
-        ? `Downloading Terso ${updates.version}${updates.progress != null ? `, ${Math.round(updates.progress * 100)}%` : ''}.`
+        ? `Downloading Tape ${updates.version}${updates.progress != null ? `, ${Math.round(updates.progress * 100)}%` : ''}.`
         : updates.status === 'checking'
           ? 'Checking for a new version.'
           : updates.status === 'error'
@@ -160,7 +160,7 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
       <SettingsGroup title="Starting up">
         <Row
           label="Open on"
-          description="What Terso shows when it starts. A file opened from Explorer plays straight away."
+          description="What Tape shows when it starts. A file opened from Explorer plays straight away."
           keywords="start launch home music page"
           onReset={useResetter('startScreen')}
         >
@@ -179,7 +179,7 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
       {isDesktop() && (
         <SettingsGroup
           title="Updates"
-          footnote="Terso checks each time it starts, downloads in the background, and installs the update when you close it. Never during a film."
+          footnote="Tape checks each time it starts, downloads in the background, and installs the update when you close it. Never during a film."
         >
           <Row label="Version" description={updateLine} keywords="update upgrade version download">
             {updates.status === 'ready' && (
@@ -194,7 +194,7 @@ function GeneralSection({ updates }: { updates: UpdateInfo }) {
       <SettingsGroup title="Start again">
         <Row
           label="Reset every setting"
-          description="Puts every choice on this screen back the way Terso ships, appearance included. Your library, playlists and bookmarks are not touched."
+          description="Puts every choice on this screen back the way Tape ships, appearance included. Your library, playlists and bookmarks are not touched."
           keywords="reset defaults factory clear"
         >
           <ConfirmButton
@@ -627,7 +627,7 @@ function LibrarySection() {
   return (
     <SettingsGroup
       title="Folders"
-      footnote="Terso reads what is in these folders and remembers it. Removing one forgets what was in it. The files stay where they are."
+      footnote="Tape reads what is in these folders and remembers it. Removing one forgets what was in it. The files stay where they are."
     >
       <Row
         label="Watched folders"
@@ -837,7 +837,7 @@ function KeyboardSection() {
 
 function AboutSection() {
   const query = React.useContext(QueryContext);
-  if (!matches(query, 'about version licence license credits ffmpeg terso')) return null;
+  if (!matches(query, 'about version licence license credits ffmpeg tape')) return null;
   return (
     <div data-setting-row className="-mx-2.5 max-w-md">
       <AboutPanel />

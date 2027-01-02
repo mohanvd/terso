@@ -1,12 +1,12 @@
 /**
- * Download the libmpv Terso plays films with and place it in `src-tauri/libmpv/`.
+ * Download the libmpv Tape plays films with and place it in `src-tauri/libmpv/`.
  *
  * Not committed, for the reasons `fetch-ffmpeg.mjs` gives: it is 100MB of somebody
  * else's build output. Unlike that one this is a single build, by name and by
  * SHA-256. libmpv changes what its options mean between versions, and the file
- * runs inside Terso's own process.
+ * runs inside Tape's own process.
  *
- * The LGPL build only. Terso is proprietary, and a GPL libmpv may not ship with
+ * The LGPL build only. Tape is proprietary, and a GPL libmpv may not ship with
  * it. To move to another version, publish a copy of it as `ADDRESS` says, change
  * that, `BUILD` and both sums, read what its recipe links in, and bring
  * `src-tauri/notices/libmpv/` up to date.

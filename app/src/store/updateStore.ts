@@ -19,7 +19,7 @@ interface UpdateState {
 }
 
 /**
- * Updates: fetched quietly, installed when Terso is closed, or sooner if asked.
+ * Updates: fetched quietly, installed when Tape is closed, or sooner if asked.
  *
  * A failure is kept where Settings can show it. A channel that has been dead
  * for months looks exactly like one with nothing to deliver otherwise.
