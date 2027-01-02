@@ -9,7 +9,7 @@ import { create } from 'zustand';
  * player, the library and every menu at once, including the parts rendered
  * into portals that a React context would not reach.
  *
- * Tape blue and Midnight are the tokens as they ship, so choosing them writes
+ * Clay and Midnight are the tokens as they ship, so choosing them writes
  * nothing. The rest are authored in OKLCH, where a hue rotation keeps
  * lightness and chroma constant, so every accent reads with the same weight.
  */
@@ -24,8 +24,8 @@ export interface AccentOption {
 
 export const ACCENTS: readonly AccentOption[] = [
   /* Tape's own, and first because it is the default. See brand/README.md. */
-  { id: 'tape', label: 'Tape blue' },
-  { id: 'ember', label: 'Ember', tint: { hue: 45, chroma: 0.17 } },
+  { id: 'tape', label: 'Clay' },
+  { id: 'sky', label: 'Blue', tint: { hue: 250, chroma: 0.14 } },
   { id: 'chalk', label: 'Bone', tint: { hue: 95, chroma: 0.02 } },
   { id: 'violet', label: 'Violet', tint: { hue: 292, chroma: 0.17 } },
   { id: 'magenta', label: 'Magenta', tint: { hue: 340, chroma: 0.17 } },

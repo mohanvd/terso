@@ -48,10 +48,11 @@ TEXT = {400: os.path.join(FONTS, 'inter-400-latin.woff2'),
 # ── Colour ──
 # The sRGB values of the tokens in brand/tokens/tokens.css. Kept in step by
 # hand, because these are the only two places colour is written down.
-INK_950 = '#0E0F11'
-INK_400 = '#A0A3AA'
-INK_100 = '#ECEDEF'
-BLUE = '#4C93FF'
+INK_950 = '#161513'
+INK_400 = '#ABA59C'
+INK_100 = '#F1EDE5'
+CLAY = '#D97757'
+CREAM = '#F7F0E4'
 
 
 # ── The mark ──
@@ -119,11 +120,11 @@ def mark_file(cut: Cut, fill: str, size: float = 512) -> str:
 
 
 def icon_file(cut: Cut, width: float, size: float = 1024) -> str:
-    """The application icon: an ink cassette on a tile of blue, which is found as
+    """The application icon: a cream cassette on a tile of clay, which is found as
     easily on a dark taskbar as on a light one. `width` is the cassette as a
     share of the tile."""
-    return document(size, size, f'<rect width="{size:g}" height="{size:g}" rx="{size * 0.22:.1f}" fill="{BLUE}"/>'
-                    + draw(cassette(cut, size * width, size / 2, size / 2), INK_950))
+    return document(size, size, f'<rect width="{size:g}" height="{size:g}" rx="{size * 0.22:.1f}" fill="{CLAY}"/>'
+                    + draw(cassette(cut, size * width, size / 2, size / 2), CREAM))
 
 
 # ── Type ──
@@ -220,12 +221,12 @@ def lockup_file(mark: str, ink: str) -> str:
 # ── Social cards ──
 
 def card(width, height, *, cap, title='Tape'):
-    """A social card: the mark and the name, large, in ink on the blue. Nothing
+    """A social card: the mark and the name, large, in cream on the clay. Nothing
     else, because it is usually seen the size of a stamp."""
-    _, across = lockup(cap, 0, 0, INK_950, INK_950)
+    _, across = lockup(cap, 0, 0, CREAM, CREAM)
     # Centred on the capitals, with the p hanging below them.
-    body, _ = lockup(cap, (width - across) / 2, height / 2 + cap * 0.44, INK_950, INK_950)
-    return document(width, height, f'<rect width="{width}" height="{height}" fill="{BLUE}"/>' + body, title=title)
+    body, _ = lockup(cap, (width - across) / 2, height / 2 + cap * 0.44, CREAM, CREAM)
+    return document(width, height, f'<rect width="{width}" height="{height}" fill="{CLAY}"/>' + body, title=title)
 
 
 def write(directory, name, content):
@@ -236,13 +237,13 @@ def write(directory, name, content):
 
 
 if __name__ == '__main__':
-    write(LOGO, 'tape-mark.svg', mark_file(FULL, BLUE))
-    write(LOGO, 'tape-mark-small.svg', mark_file(SMALL, BLUE))
+    write(LOGO, 'tape-mark.svg', mark_file(FULL, CLAY))
+    write(LOGO, 'tape-mark-small.svg', mark_file(SMALL, CLAY))
     write(LOGO, 'tape-mark-mono.svg', mark_file(FULL, 'currentColor'))
     write(LOGO, 'tape-mark-small-mono.svg', mark_file(SMALL, 'currentColor'))
     write(LOGO, 'tape-wordmark.svg', wordmark_file())
-    write(LOGO, 'tape-lockup-dark.svg', lockup_file(BLUE, INK_100))
-    write(LOGO, 'tape-lockup-light.svg', lockup_file(BLUE, INK_950))
+    write(LOGO, 'tape-lockup-dark.svg', lockup_file(CLAY, INK_100))
+    write(LOGO, 'tape-lockup-light.svg', lockup_file(CLAY, INK_950))
     write(LOGO, 'tape-icon.svg', icon_file(FULL, 0.74))
     # For 32px and under: the small cut, drawn a little larger.
     write(LOGO, 'tape-icon-small.svg', icon_file(SMALL, 0.84))

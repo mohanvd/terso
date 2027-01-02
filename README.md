@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mohanvd/tape/releases/latest"><img src="https://img.shields.io/github/v/release/mohanvd/tape?style=flat-square&label=release&labelColor=0E0F11&color=4C93FF" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-F3F1F0?style=flat-square&labelColor=0E0F11" alt="Windows 10 and 11">
-  <a href="https://github.com/mohanvd/tape/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mohanvd/tape/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0E0F11" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-free%20to%20use-A6A4A3?style=flat-square&labelColor=0E0F11" alt="Licence: free to use, proprietary"></a>
+  <a href="https://github.com/mohanvd/tape/releases/latest"><img src="https://img.shields.io/github/v/release/mohanvd/tape?style=flat-square&label=release&labelColor=161513&color=D97757" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-F3F1F0?style=flat-square&labelColor=161513" alt="Windows 10 and 11">
+  <a href="https://github.com/mohanvd/tape/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mohanvd/tape/ci.yml?branch=main&style=flat-square&label=ci&labelColor=161513" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-free%20to%20use-A6A4A3?style=flat-square&labelColor=161513" alt="Licence: free to use, proprietary"></a>
 </p>
 
 <p align="center">

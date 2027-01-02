@@ -123,13 +123,13 @@ write(at('app', 'src', 'styles', 'brand-tokens.css'), generated + tokens);
     const x = (i % cols) * cell;
     const y = Math.floor(i / cols) * cell;
     body +=
-      `<rect x="${x + 4}" y="${y + 4}" width="${cell - 8}" height="${cell - 8}" rx="12" fill="#131417" stroke="#26282D"/>` +
-      `<svg x="${x + 36}" y="${y + 22}" width="40" height="40" viewBox="${GLYPH_VIEW_BOX}" fill="#ECEDEF" color="#ECEDEF">${GLYPHS[name]}</svg>` +
-      `<text x="${x + cell / 2}" y="${y + 88}" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" fill="#A0A3AA">${name}</text>`;
+      `<rect x="${x + 4}" y="${y + 4}" width="${cell - 8}" height="${cell - 8}" rx="12" fill="#1C1B18" stroke="#34312D"/>` +
+      `<svg x="${x + 36}" y="${y + 22}" width="40" height="40" viewBox="${GLYPH_VIEW_BOX}" fill="#F1EDE5" color="#F1EDE5">${GLYPHS[name]}</svg>` +
+      `<text x="${x + cell / 2}" y="${y + 88}" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" fill="#ABA59C">${name}</text>`;
   });
   write(
     brand('icons', 'preview.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cell}" height="${rows * cell}" viewBox="0 0 ${cols * cell} ${rows * cell}"><rect width="100%" height="100%" rx="16" fill="#0E0F11"/>${body}</svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cell}" height="${rows * cell}" viewBox="0 0 ${cols * cell} ${rows * cell}"><rect width="100%" height="100%" rx="16" fill="#161513"/>${body}</svg>\n`,
   );
 }
 
@@ -248,11 +248,11 @@ function bmp({ width, height, data }) {
 {
   /* The mark is lifted out of the icon file rather than redrawn, so the
      bitmaps cannot disagree with it. */
-  const cassette = icon.match(/<path [^>]*\/>/)[0].replace('#0E0F11', '#4C93FF');
+  const cassette = icon.match(/<path [^>]*\/>/)[0].replace('#F7F0E4', '#D97757');
   const markAt = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 1024})">${cassette}</g>`;
   const svg = (w, h, body) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-    `<rect width="${w}" height="${h}" fill="#0E0F11"/>${body}</svg>`;
+    `<rect width="${w}" height="${h}" fill="#161513"/>${body}</svg>`;
 
   write(at('src-tauri', 'installer', 'header.bmp'), bmp(pixels(svg(150, 57, markAt(93, 0, 57)), 150)));
   write(at('src-tauri', 'installer', 'sidebar.bmp'), bmp(pixels(svg(164, 314, markAt(22, 70, 120)), 164)));

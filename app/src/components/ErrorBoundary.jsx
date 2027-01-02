@@ -6,13 +6,13 @@ import { isDesktop } from '@/desktop';
    what renders when something has already gone wrong, and the less it depends
    on, the more likely it is to render at all. */
 const ink = {
-  ground: 'var(--cd-bg, #0E0F11)',
-  surface: 'var(--cd-surface-2, #1A1B1F)',
-  line: 'var(--cd-line-strong, #34363C)',
-  text: 'var(--cd-text, #ECEDEF)',
-  muted: 'var(--cd-text-muted, #A0A3AA)',
-  accent: 'var(--cd-accent, #F0EFEA)',
-  accentInk: 'var(--cd-accent-ink, #0E0F11)',
+  ground: 'var(--cd-bg, #161513)',
+  surface: 'var(--cd-surface-2, #24221F)',
+  line: 'var(--cd-line-strong, #433F3A)',
+  text: 'var(--cd-text, #F1EDE5)',
+  muted: 'var(--cd-text-muted, #ABA59C)',
+  accent: 'var(--cd-accent, #D97757)',
+  accentInk: 'var(--cd-accent-ink, #161513)',
 };
 
 const button = {

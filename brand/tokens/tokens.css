@@ -10,36 +10,36 @@
  * (`--cd-surface-2`, `--cd-text-muted`) and are the only thing components read.
  *
  * These are the values Tape ships with: the Midnight background and the
- * Blue accent. The other backgrounds and accents a viewer can choose in
+ * Clay accent. The other backgrounds and accents a viewer can choose in
  * Settings rewrite the roles, in `app/src/store/appearanceStore.ts`.
  */
 
 :root {
   /* ── Ink: the neutral ramp ──
-     Near-black with a trace of blue, so a picture beside it looks warm and
-     alive. Hex, because these exact values were approved on screen. */
-  --cd-ink-950: #0E0F11; /* the ground */
-  --cd-ink-900: #131417; /* the sidebar and side panels */
-  --cd-ink-875: #17181C; /* the transport */
-  --cd-ink-850: #1A1B1F; /* fields */
-  --cd-ink-825: #1C1D21; /* hover */
-  --cd-ink-800: #232529; /* selected */
-  --cd-ink-750: #26282D; /* lines, raised */
-  --cd-ink-700: #34363C; /* lines that must be seen */
-  --cd-ink-600: #4A4D54; /* disabled, bars not played yet */
-  --cd-ink-500: #8B8F97; /* the faintest text allowed */
-  --cd-ink-400: #A0A3AA; /* muted text */
-  --cd-ink-300: #B4B7BE;
-  --cd-ink-200: #D3D4D7;
-  --cd-ink-100: #ECEDEF; /* text */
+     Near-black with a trace of brown, like the shell of a cassette, so the clay
+     belongs to it. */
+  --cd-ink-950: #161513; /* the ground */
+  --cd-ink-900: #1C1B18; /* the sidebar and side panels */
+  --cd-ink-875: #201F1C; /* the transport */
+  --cd-ink-850: #24221F; /* fields */
+  --cd-ink-825: #282623; /* hover */
+  --cd-ink-800: #2F2D29; /* selected */
+  --cd-ink-750: #34312D; /* lines, raised */
+  --cd-ink-700: #433F3A; /* lines that must be seen */
+  --cd-ink-600: #58544D; /* disabled, bars not played yet */
+  --cd-ink-500: #979189; /* the faintest text allowed */
+  --cd-ink-400: #ABA59C; /* muted text */
+  --cd-ink-300: #C4BFB6;
+  --cd-ink-200: #DCD8D0;
+  --cd-ink-100: #F1EDE5; /* text */
   --cd-ink-50: #FFFFFF;
 
-  /* ── Blue: the brand's one colour ──
+  /* ── Clay: the brand's one colour ──
      Flat and loud on the icon, and the one accent in the window. Words on it
-     are ink, never white: ink is 6:1 on it, white is 3:1. */
-  --cd-tape: #4C93FF;
-  --cd-tape-hover: #6BA6FF;
-  --cd-tape-pressed: #3A7FE8;
+     are ink; only the mark is cream on it, and only large. */
+  --cd-tape: #D97757;
+  --cd-tape-hover: #E58C6E;
+  --cd-tape-pressed: #C4633F;
 
   /* ── State ──
      Each at the accent's lightness, so none of them shouts over another. */
@@ -70,14 +70,14 @@
   --cd-text-disabled: var(--cd-ink-600);
 
   /* ── Roles: accent ──
-     For the primary action, the playhead and the focus ring. Blue, unless
+     For the primary action, the playhead and the focus ring. Clay, unless
      the viewer picks another in Settings. */
   --cd-accent: var(--cd-tape);
   --cd-accent-hover: var(--cd-tape-hover);
   --cd-accent-pressed: var(--cd-tape-pressed);
   --cd-accent-text: var(--cd-tape);
   --cd-accent-ink: var(--cd-ink-950);
-  --cd-accent-soft: rgb(76 147 255 / 0.14);
+  --cd-accent-soft: rgb(217 119 87 / 0.14);
   --cd-accent-ring: var(--cd-tape);
 
   /* ── Roles: live ──

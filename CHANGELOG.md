@@ -17,8 +17,8 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   where they are, and the shortcuts change their name with it. Links to the old
   site and the old downloads keep working.
 - **A new mark and a new colour.** A cassette with a play button for its second
-  reel, in one flat blue, on the icon, in the window and in the installer. The
-  blue is the accent everywhere in the player. Another accent already picked is
+  reel, in one flat clay, on the icon, in the window and in the installer. The clay
+  is the accent everywhere in the player, and the black behind it is warmer. Another accent already picked is
   kept, and the older one is still in Settings as Bone.
 
 ## [0.13.2] - 2027-01-02

@@ -224,7 +224,7 @@ function AppearanceSection() {
         <Row
           label="Accent"
           description="The colour of the playhead, the switches that are on, and the one main button on a screen."
-          keywords="colour color accent blue bone ember blue theme"
+          keywords="colour color accent clay blue bone theme"
           stacked
         >
           <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Accent" onKeyDown={onRadioKeys}>
