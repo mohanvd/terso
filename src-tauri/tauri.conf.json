@@ -118,6 +118,7 @@
         "installMode": "currentUser",
         "languages": ["English"],
         "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
         "headerImage": "installer/header.bmp",
         "sidebarImage": "installer/sidebar.bmp",
         "template": "installer/installer.nsi"
