@@ -66,7 +66,10 @@ export function Sidebar() {
       className="flex w-[var(--cd-sidebar)] shrink-0 flex-col bg-surface-1 px-2.5 pb-2.5 select-none max-[899px]:w-[var(--cd-sidebar-narrow)]"
     >
       <div data-tauri-drag-region className="flex h-[var(--cd-titlebar)] shrink-0 items-center px-2.5 max-[899px]:px-2">
-        <Mark size={20} cut="small" className="pointer-events-none text-[var(--cd-bone)]" />
+        <Mark size={25} className="pointer-events-none text-[var(--cd-tape)]" />
+        <span className="pointer-events-none ml-2 font-display text-[16px] font-bold tracking-[-0.02em] text-fg max-[899px]:hidden">
+          Tape
+        </span>
       </div>
 
       {/* Settings stays where it is however long the list above it grows. The
@@ -141,7 +144,7 @@ export function Sidebar() {
         <Row
           icon="download"
           label="Restart to update"
-          hint={`Terso ${update} is ready. It is also installed when you close Terso.`}
+          hint={`Tape ${update} is ready. It is also installed when you close Tape.`}
           current={false}
           className="mb-1 bg-accent text-accent-fg hover:bg-accent-hover hover:text-accent-fg"
           onClick={() => void useUpdates.getState().install()}

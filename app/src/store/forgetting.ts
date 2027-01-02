@@ -9,10 +9,10 @@ import { usePlaysStore } from './playsStore';
 import { useSession } from './sessionStore';
 
 /**
- * Take files out of Terso, everywhere it remembers them.
+ * Take files out of Tape, everywhere it remembers them.
  *
  * One place for all of it. Each list used to have its own way out or none, and
- * a file taken out of one was still in the next. Only what Terso keeps about
+ * a file taken out of one was still in the next. Only what Tape keeps about
  * them goes: nothing here can touch a file.
  */
 export async function forgetFiles(paths: readonly string[]): Promise<void> {

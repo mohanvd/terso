@@ -137,7 +137,7 @@ function Forget({ paths, name }: { paths: string[]; name: string }) {
     : 'Where you got to, their bookmarks and their places in playlists are forgotten.';
   return (
     <Dialog
-      title={`Remove ${name} from Terso?`}
+      title={`Remove ${name} from Tape?`}
       description={`${files} ${rest}`}
       confirm="Remove"
       destructive

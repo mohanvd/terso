@@ -95,7 +95,7 @@ test('a song alone in its album brings its folder too, and a playlist of one doe
   assert.deepEqual(session().queue.items, [FOLDER[0]]);
 });
 
-test('a song taken out of Terso does not come back with its folder', async () => {
+test('a song taken out of Tape does not come back with its folder', async () => {
   shell.folder = FOLDER;
   useLibraryStore.setState({ hidden: [FOLDER[0]!.toLowerCase()] });
   session().openPath(FOLDER[1]!);

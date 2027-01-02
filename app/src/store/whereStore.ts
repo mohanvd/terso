@@ -9,7 +9,7 @@ import { usePlaylistStore } from './playlistStore';
 import { useSession } from './sessionStore';
 
 /**
- * Which of the files Terso remembers can still be opened.
+ * Which of the files Tape remembers can still be opened.
  *
  * The library is checked by scanning its folders. The history, the playlists
  * and the queue name files that may be in none of them, and used to be believed
@@ -75,7 +75,7 @@ const SHARE = 1 / 20;
 /**
  * Keep what is shown true without being asked.
  *
- * The disk is looked at when Terso starts and when it is come back to, which is
+ * The disk is looked at when Tape starts and when it is come back to, which is
  * when something could have been added or deleted. Unchanged files are not read
  * again, so an ordinary look costs a walk of the folders. The wait between two
  * grows with how long that takes: a file deleted a moment ago in Explorer is

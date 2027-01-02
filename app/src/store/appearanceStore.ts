@@ -23,7 +23,7 @@ export interface AccentOption {
 }
 
 export const ACCENTS: readonly AccentOption[] = [
-  /* Terso's own, and first because it is the default. See brand/README.md. */
+  /* Tape's own, and first because it is the default. See brand/README.md. */
   { id: 'bone', label: 'Bone' },
   { id: 'ember', label: 'Ember', tint: { hue: 45, chroma: 0.17 } },
   { id: 'blue', label: 'Blue', tint: { hue: 250, chroma: 0.17 } },

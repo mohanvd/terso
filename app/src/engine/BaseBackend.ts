@@ -31,7 +31,7 @@ const INITIAL_STATE: EngineState = {
  * said about it goes with the error as its cause: the viewer opened a file in a
  * player, and has no browser to think about.
  */
-export const CANNOT_PLAY = 'This file is in a format Terso cannot play.';
+export const CANNOT_PLAY = 'This file is in a format Tape cannot play.';
 
 /** And when it was playing, and then could not go on. */
 export const STOPPED = 'Playback stopped. The file may be damaged from here on.';

@@ -459,7 +459,7 @@ function PanelFrame({
   );
 }
 
-/** What Terso is built on, and the terms each part comes under. */
+/** What Tape is built on, and the terms each part comes under. */
 const COMPONENTS = [
   { name: 'FFmpeg', licence: 'LGPL-3.0' },
   { name: 'libass (JASSUB)', licence: 'LGPL-2.1' },
@@ -468,7 +468,7 @@ const COMPONENTS = [
 ];
 
 /**
- * Which Terso this is, who made it, and what it is made of.
+ * Which Tape this is, who made it, and what it is made of.
  *
  * The version is the first thing a bug report asks for, so it can be copied
  * rather than retyped. The components are listed because two of them are
@@ -480,7 +480,7 @@ export function AboutPanel() {
 
   const copyVersion = React.useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(`Terso ${__APP_VERSION__}`);
+      await navigator.clipboard.writeText(`Tape ${__APP_VERSION__}`);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -495,7 +495,7 @@ export function AboutPanel() {
           <Mark size={30} cut="full" />
         </span>
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-fg">Terso</p>
+          <p className="text-[15px] font-semibold text-fg">Tape</p>
           <p className="text-[12px] text-fg-muted">Everything plays.</p>
         </div>
       </div>
@@ -516,7 +516,7 @@ export function AboutPanel() {
         onClick={() => void openSite()}
         className="mt-2 rounded-[4px] text-[12px] text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current"
       >
-        terso.mohanadtarek.com
+        tape.mohanadtarek.com
       </button>
 
       <MenuSeparator />
@@ -536,7 +536,7 @@ export function AboutPanel() {
         ))}
       </ul>
       <p className="mt-2 text-[11.5px] leading-relaxed text-fg-subtle">
-        FFmpeg is installed as separate libraries beside Terso, with its
+        FFmpeg is installed as separate libraries beside Tape, with its
         licence, and can be replaced with a build of your own. Its source is
         at ffmpeg.org.
       </p>

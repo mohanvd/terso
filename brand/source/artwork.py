@@ -1,18 +1,18 @@
 """
-The Terso artwork, drawn from numbers.
+The Tape artwork, drawn from numbers.
 
 Every vector file in `brand/logo/` and `brand/social/` is written by this
 script, and nothing in those directories is edited by hand. The mark is
-geometry, so it is described as geometry: five bars on a fixed pitch, falling
-evenly from tall to a dot, so that their outline is a play triangle. Change a number here and every file
-that carries the mark changes with it, at every size, in every colour.
+geometry, so it is described as geometry: a cassette, a rounded block with two
+holes in it, one a reel and the other a play triangle. Change a number here and
+every file that carries the mark changes with it, at every size, in every
+colour.
 
 The type in the wordmark and on the social cards is converted to outlines, so
 the files render the same everywhere, including on GitHub, which draws an SVG
 in an <img> with no access to web fonts. The outlines are read from the same
-font files the player ships (Alexandria and Inter, both
-under the SIL Open Font Licence), and shaped by HarfBuzz, so the kerning is
-the font's own.
+font files the player ships (Alexandria, under the SIL Open Font Licence),
+and shaped by HarfBuzz, so the kerning is the font's own.
 
 This is only needed to change the artwork. Distributing it, the icons, the
 favicons, the installer bitmaps and the PNGs, is `npm run brand`, which needs
@@ -48,62 +48,67 @@ TEXT = {400: os.path.join(FONTS, 'inter-400-latin.woff2'),
 # ── Colour ──
 # The sRGB values of the tokens in brand/tokens/tokens.css. Kept in step by
 # hand, because these are the only two places colour is written down.
-INK_950 = '#0E0F11'
-INK_900 = '#131417'
-INK_700 = '#34363C'
-INK_400 = '#A0A3AA'
-INK_100 = '#ECEDEF'
-BONE = '#F0EFEA'
+INK_950 = '#161513'
+INK_400 = '#ABA59C'
+INK_100 = '#F1EDE5'
+CLAY = '#D97757'
+CREAM = '#F7F0E4'
 
 
 # ── The mark ──
 
 @dataclass(frozen=True)
 class Cut:
-    """One drawing of the mark. Every length is a fraction of the box."""
-    bars: int
-    height: float  # the tallest bar, and the width of the run
-    pitch: float   # centre to centre
-    weight: float  # the thickness of a bar
+    """One drawing of the mark. Every length is a fraction of its width."""
+    height: float  # the block
+    corner: float  # its radius
+    reel: float    # the radius of the round hole
+    play: float    # the height of the triangular one
+    inset: float   # from either side to the middle of a hole
 
 
-# Five bars for anything drawn at 48px or larger.
-FULL = Cut(bars=5, height=0.62, pitch=0.1436, weight=0.0957)
-# Three for anything smaller, where five would close up into a smudge.
-SMALL = Cut(bars=3, height=0.66, pitch=0.257, weight=0.147)
+# For anything drawn at 48px or larger.
+FULL = Cut(height=0.652, corner=0.196, reel=0.141, play=0.300, inset=0.293)
+# For anything smaller: the holes are opened up, or they close into the block.
+SMALL = Cut(height=0.720, corner=0.200, reel=0.158, play=0.370, inset=0.287)
 
 
-def bars(cut: Cut, box: float, cx: float, cy: float) -> list[tuple[float, float, float, float]]:
-    """The bars as (x, y, width, height), tall to short, left to right.
+def cassette(cut: Cut, width: float, cx: float, cy: float) -> str:
+    """The mark as one path, its holes wound to be holes under either rule."""
+    h, r, reel = cut.height * width, cut.corner * width, cut.reel * width
+    x0, y0, x1, y1 = cx - width / 2, cy - h / 2, cx + width / 2, cy + h / 2
+    n = lambda *values: ' '.join(f'{v:.2f}' for v in values)
+    block = (f'M{n(x0 + r, y0)}H{x1 - r:.2f}A{n(r, r)} 0 0 1 {n(x1, y0 + r)}V{y1 - r:.2f}'
+             f'A{n(r, r)} 0 0 1 {n(x1 - r, y1)}H{x0 + r:.2f}A{n(r, r)} 0 0 1 {n(x0, y1 - r)}'
+             f'V{y0 + r:.2f}A{n(r, r)} 0 0 1 {n(x0 + r, y0)}Z')
+    rx = x0 + cut.inset * width
+    ring = (f'M{n(rx - reel, cy)}A{n(reel, reel)} 0 1 0 {n(rx + reel, cy)}'
+            f'A{n(reel, reel)} 0 1 0 {n(rx - reel, cy)}Z')
+    # The triangle is a shade wider than it is tall, and set by its mass and
+    # not its box, or it looks as though it is sliding out of the block.
+    ph, pw = cut.play * width, cut.play * width * 0.92
+    px = x1 - cut.inset * width - pw * 0.42
+    soft = ph * 0.09
+    top, tip, low = (px, cy - ph / 2), (px + pw, cy), (px, cy + ph / 2)
 
-    The heights run evenly from the tallest down to the weight of a bar, so
-    the last is a true dot: the last beat.
+    def towards(p, q, d):
+        length = math.hypot(q[0] - p[0], q[1] - p[1])
+        return (p[0] + (q[0] - p[0]) * d / length, p[1] + (q[1] - p[1]) * d / length)
 
-    Centred optically rather than geometrically. A play glyph carries its mass
-    on the left, so centring its box makes it look as though it is sliding
-    right; centring its mass makes it look as though it is sliding left. Half
-    way between the two is where it sits still.
-    """
-    height, pitch, weight = cut.height * box, cut.pitch * box, cut.weight * box
-    span = (cut.bars - 1) * pitch + weight
-    heights = [height - i * (height - weight) / (cut.bars - 1) for i in range(cut.bars)]
-    mass = sum(h * (i * pitch + weight / 2) for i, h in enumerate(heights)) / sum(heights)
-    x0 = cx - (span / 2 + mass) / 2
-    return [(x0 + i * pitch, cy - h / 2, weight, h) for i, h in enumerate(heights)]
+    corners = [top, low, tip]
+    play = ''
+    for i, corner in enumerate(corners):
+        before, after = corners[i - 1], corners[(i + 1) % 3]
+        a, b = towards(corner, before, soft), towards(corner, after, soft)
+        play += f'{"L" if i else "M"}{n(*a)}Q{n(*corner)} {n(*b)}'
+    return block + ring + play + 'Z'
 
 
-def extent(rects):
-    return (min(r[0] for r in rects), min(r[1] for r in rects),
-            max(r[0] + r[2] for r in rects), max(r[1] + r[3] for r in rects))
+def draw(d: str, fill: str) -> str:
+    return f'<path d="{d}" fill="{fill}" fill-rule="evenodd"/>'
 
 
-def draw_bars(rects, fill: str) -> str:
-    return ''.join(
-        f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{w / 2:.2f}" fill="{fill}"/>'
-        for x, y, w, h in rects)
-
-
-def document(width, height, body, defs='', title='Terso'):
+def document(width, height, body, defs='', title='Tape'):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:g}" height="{height:g}" '
             f'viewBox="0 0 {width:g} {height:g}" role="img" aria-label="{title}">'
             f'<title>{title}</title>'
@@ -111,18 +116,15 @@ def document(width, height, body, defs='', title='Terso'):
 
 
 def mark_file(cut: Cut, fill: str, size: float = 512) -> str:
-    rects = bars(cut, size, size / 2, size / 2)
-    return document(size, size, draw_bars(rects, fill))
+    return document(size, size, draw(cassette(cut, size * 0.92, size / 2, size / 2), fill))
 
 
-def icon_file(cut: Cut, height: float, size: float = 1024) -> str:
-    """The application icon: ink bars on a tile of bone, which is found as
-    easily on a dark taskbar as on a light one. `height` is the tallest bar as
-    a share of the tile. The optical centring in `bars` is what sets the mark
-    about 3% to the right of the middle."""
-    rects = bars(cut, size * height / cut.height, size / 2, size / 2)
-    return document(size, size, f'<rect width="{size:g}" height="{size:g}" rx="{size * 0.22:.1f}" fill="{BONE}"/>'
-                    + draw_bars(rects, INK_950))
+def icon_file(cut: Cut, width: float, size: float = 1024) -> str:
+    """The application icon: a cream cassette on a tile of clay, which is found as
+    easily on a dark taskbar as on a light one. `width` is the cassette as a
+    share of the tile."""
+    return document(size, size, f'<rect width="{size:g}" height="{size:g}" rx="{size * 0.22:.1f}" fill="{CLAY}"/>'
+                    + draw(cassette(cut, size * width, size / 2, size / 2), CREAM))
 
 
 # ── Type ──
@@ -175,26 +177,24 @@ def setline(text: str, path: str, size: float, x: float = 0, baseline: float = 0
     return Line(pen.getCommands(), advance * scale, os2.sCapHeight * scale, os2.sxHeight * scale)
 
 
-WORD = dict(text='Terso', path=DISPLAY, wght=600, tracking=-0.02)
+WORD = dict(text='Tape', path=DISPLAY, wght=800, tracking=-0.035)
 
 
-def lockup(cap_px: float, x: float, baseline: float, ink: str) -> tuple[str, float]:
-    """The mark and the name side by side, in one colour. Returns (body, width).
+def lockup(cap_px: float, x: float, baseline: float, mark: str, ink: str) -> tuple[str, float]:
+    """The mark and the name side by side. Returns (body, width).
 
     Proportioned from the name's cap height, so it is the same drawing at any
-    size: the tallest bar is 1.3 caps, centred on the capitals, and the gap
-    between them is 0.42 caps.
+    size: the mark is as tall as a capital and centred on it, and the gap
+    between them is a third of one.
     """
     probe = setline(WORD['text'], WORD['path'], 100, wght=WORD['wght'], tracking=WORD['tracking'])
     size = cap_px / probe.cap * 100
-    box = cap_px * 1.3 / FULL.height
-    rects = bars(FULL, box, 0, baseline - cap_px / 2)
-    x1, _, x2, _ = extent(rects)
-    rects = [(rx - x1 + x, ry, rw, rh) for rx, ry, rw, rh in rects]
-    word_x = x + (x2 - x1) + cap_px * 0.42
+    width = cap_px * 1.08 / FULL.height
+    word_x = x + width + cap_px * 0.36
     line = setline(WORD['text'], WORD['path'], size, word_x, baseline,
                    wght=WORD['wght'], tracking=WORD['tracking'])
-    return draw_bars(rects, ink) + f'<path d="{line.d}" fill="{ink}"/>', word_x + line.width - x
+    return (draw(cassette(FULL, width, x + width / 2, baseline - cap_px / 2), mark)
+            + f'<path d="{line.d}" fill="{ink}"/>', word_x + line.width - x)
 
 
 def wordmark_file(ink='currentColor') -> str:
@@ -202,77 +202,31 @@ def wordmark_file(ink='currentColor') -> str:
     line = setline(WORD['text'], WORD['path'], size, 0, 0, wght=WORD['wght'], tracking=WORD['tracking'])
     pad = 4
     top = -line.cap - pad
-    # The descender-free word sits on its baseline; the box runs cap to baseline.
+    below = line.cap * 0.38  # the p
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{line.width + 2 * pad:.0f}" '
-            f'height="{line.cap + 2 * pad:.0f}" viewBox="{-pad} {top:.2f} {line.width + 2 * pad:.2f} '
-            f'{line.cap + 2 * pad:.2f}" role="img" aria-label="Terso"><title>Terso</title>'
+            f'height="{line.cap + below + 2 * pad:.0f}" viewBox="{-pad} {top:.2f} {line.width + 2 * pad:.2f} '
+            f'{line.cap + below + 2 * pad:.2f}" role="img" aria-label="Tape"><title>Tape</title>'
             f'<path d="{line.d}" fill="{ink}"/></svg>\n')
 
 
-def lockup_file(ink: str) -> str:
+def lockup_file(mark: str, ink: str) -> str:
+    """Centred on the capitals, so there is as much room above as below the p."""
     cap = 100
     pad = 16
-    body, width = lockup(cap, pad, pad + cap * 1.15, ink)
-    height = cap * 1.3 + 2 * pad
+    body, width = lockup(cap, pad, pad + cap * 1.38, mark, ink)
+    height = cap * 1.76 + 2 * pad
     return document(round(width + 2 * pad), round(height), body)
 
 
 # ── Social cards ──
 
-def chips(labels, x, y, size, gap, fill, ink):
-    """A row of the format labels the site and the player use: small caps in a
-    hairline pill."""
-    out = ''
-    for label in labels:
-        line = setline(label, TEXT[600], size, 0, 0, tracking=0.06)
-        w = line.width + size * 1.6
-        h = size * 2.2
-        text = setline(label, TEXT[600], size, x + size * 0.8, y + h / 2 + line.cap / 2, tracking=0.06)
-        out += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h / 2:.1f}" '
-                f'fill="{fill}" stroke="{INK_700}" stroke-width="1.5"/>'
-                f'<path d="{text.d}" fill="{ink}"/>')
-        x += w + gap
-    return out
-
-
-def field(width, height, mark_box, mark_cx, mark_cy):
-    """The ground every card sits on: ink, and the mark drawn huge and partly
-    off the edge, a shade above it."""
-    return (f'<rect width="{width}" height="{height}" fill="{INK_950}"/>'
-            + draw_bars(bars(FULL, mark_box, mark_cx, mark_cy), INK_900))
-
-
-def card(width, height, *, headline_px, sub_px, left, title='Terso'):
-    """A social card: lockup, the line, the description, the formats."""
-    fbody = field(width, height, height * 1.25, width - height * 0.16, height * 0.5)
-    cap = headline_px * 0.30
-    top = height * 0.17
-    lbody, _ = lockup(cap, left, top + cap, BONE)
-    head = setline('Everything plays.', DISPLAY, headline_px, left, top + cap + headline_px * 1.25,
-                   wght=600, tracking=-0.02)
-    sub1 = setline('A keyboard-first media player for Windows.', TEXT[400], sub_px,
-                   left, top + cap + headline_px * 1.25 + sub_px * 1.9)
-    sub2 = setline('Films and music in one quiet window.', TEXT[400], sub_px,
-                   left, top + cap + headline_px * 1.25 + sub_px * 3.25)
-    chip_px = sub_px * 0.5
-    row = chips(['MKV', 'HEVC', 'AV1', 'FLAC', 'OPUS', 'ASS'], left, height - height * 0.17 - chip_px * 2.2,
-                chip_px, chip_px * 0.8, INK_900, INK_400)
-    body = (fbody + lbody + f'<path d="{head.d}" fill="{INK_100}"/>'
-            f'<path d="{sub1.d}" fill="{INK_400}"/><path d="{sub2.d}" fill="{INK_400}"/>' + row)
-    return document(width, height, body, title=title)
-
-
-def banner(width, height):
-    """The strip at the top of the README: the lockup and the line, nothing
-    to read past."""
-    fbody = field(width, height, height * 1.5, width - height * 0.5, height * 0.5)
-    cap = height * 0.15
-    left = height * 0.22
-    lbody, _ = lockup(cap, left, height * 0.43, BONE)
-    sub = setline('Everything plays. A keyboard-first media player for Windows.', TEXT[400],
-                  height * 0.072, left, height * 0.43 + height * 0.19)
-    body = fbody + lbody + f'<path d="{sub.d}" fill="{INK_400}"/>'
-    return document(width, height, body)
+def card(width, height, *, cap, title='Tape'):
+    """A social card: the mark and the name, large, in cream on the clay. Nothing
+    else, because it is usually seen the size of a stamp."""
+    _, across = lockup(cap, 0, 0, CREAM, CREAM)
+    # Centred on the capitals, with the p hanging below them.
+    body, _ = lockup(cap, (width - across) / 2, height / 2 + cap * 0.44, CREAM, CREAM)
+    return document(width, height, f'<rect width="{width}" height="{height}" fill="{CLAY}"/>' + body, title=title)
 
 
 def write(directory, name, content):
@@ -283,16 +237,16 @@ def write(directory, name, content):
 
 
 if __name__ == '__main__':
-    write(LOGO, 'terso-mark.svg', mark_file(FULL, BONE))
-    write(LOGO, 'terso-mark-small.svg', mark_file(SMALL, BONE))
-    write(LOGO, 'terso-mark-mono.svg', mark_file(FULL, 'currentColor'))
-    write(LOGO, 'terso-mark-small-mono.svg', mark_file(SMALL, 'currentColor'))
-    write(LOGO, 'terso-wordmark.svg', wordmark_file())
-    write(LOGO, 'terso-lockup-dark.svg', lockup_file(BONE))
-    write(LOGO, 'terso-lockup-light.svg', lockup_file(INK_950))
-    write(LOGO, 'terso-icon.svg', icon_file(FULL, 0.52))
-    # For 32px and under: the three-bar cut, drawn a little larger.
-    write(LOGO, 'terso-icon-small.svg', icon_file(SMALL, 0.60))
-    write(SOCIAL, 'og-image.svg', card(1200, 630, headline_px=96, sub_px=30, left=84))
-    write(SOCIAL, 'github-social.svg', card(1280, 640, headline_px=100, sub_px=31, left=92))
-    write(SOCIAL, 'readme-banner.svg', banner(1280, 360))
+    write(LOGO, 'tape-mark.svg', mark_file(FULL, CLAY))
+    write(LOGO, 'tape-mark-small.svg', mark_file(SMALL, CLAY))
+    write(LOGO, 'tape-mark-mono.svg', mark_file(FULL, 'currentColor'))
+    write(LOGO, 'tape-mark-small-mono.svg', mark_file(SMALL, 'currentColor'))
+    write(LOGO, 'tape-wordmark.svg', wordmark_file())
+    write(LOGO, 'tape-lockup-dark.svg', lockup_file(CLAY, INK_100))
+    write(LOGO, 'tape-lockup-light.svg', lockup_file(CLAY, INK_950))
+    write(LOGO, 'tape-icon.svg', icon_file(FULL, 0.74))
+    # For 32px and under: the small cut, drawn a little larger.
+    write(LOGO, 'tape-icon-small.svg', icon_file(SMALL, 0.84))
+    write(SOCIAL, 'og-image.svg', card(1200, 630, cap=170))
+    write(SOCIAL, 'github-social.svg', card(1280, 640, cap=176))
+    write(SOCIAL, 'readme-banner.svg', card(1280, 360, cap=110))

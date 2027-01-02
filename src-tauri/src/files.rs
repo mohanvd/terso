@@ -243,7 +243,7 @@ pub fn reveal(path: String) -> Result<(), String> {
 }
 
 /// Where the player lives on the web.
-const SITE: &str = "https://terso.mohanadtarek.com";
+const SITE: &str = "https://tape.mohanadtarek.com";
 
 /// Open the site in the person's own browser.
 ///

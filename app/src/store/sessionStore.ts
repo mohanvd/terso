@@ -119,7 +119,7 @@ export const useSession = create<SessionState>((set, get) => {
     else if (lost === 'gone' && source.kind === 'path') {
       const { path } = source;
       notify(`${source.name} is no longer where it was`, {
-        label: 'Remove from Terso',
+        label: 'Remove from Tape',
         run: () => void forgetFiles([path]),
       });
     } else notify(`Could not play ${source.name}`);

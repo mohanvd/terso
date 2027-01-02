@@ -14,7 +14,7 @@ const LAST_MS = 20_000;
  * Do one last thing when the window is closed.
  *
  * The window goes at once and the work is done behind it. It is closed for real
- * afterwards whatever happened: a hidden window that stayed would keep Terso
+ * afterwards whatever happened: a hidden window that stayed would keep Tape
  * from being opened again.
  */
 export const onClosing = (last: () => Promise<void>): (() => void) =>
@@ -71,7 +71,7 @@ export async function setWindowFullscreen(full: boolean): Promise<void> {
 }
 
 /**
- * Files opened from Explorer: the one Terso was started with, and any since.
+ * Files opened from Explorer: the one Tape was started with, and any since.
  *
  * The shell keeps the path and the event only says that one is waiting, because
  * an event sent while the page is loading is lost. So the shell is asked again

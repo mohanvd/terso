@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something Terso should do.
+description: Suggest something Tape should do.
 labels: ['enhancement']
 body:
   - type: textarea

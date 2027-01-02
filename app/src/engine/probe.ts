@@ -27,7 +27,7 @@ import type { BackendKind, MediaSourceInput, MediaTrack, ProbeResult } from './t
  * into memory to find out what was in it.
  */
 
-/** What ffprobe reports for one stream. Only the fields Terso reads. */
+/** What ffprobe reports for one stream. Only the fields Tape reads. */
 export interface ProbeStream {
   index?: number;
   codec_type?: string;

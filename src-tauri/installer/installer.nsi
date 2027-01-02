@@ -49,7 +49,7 @@ ${StrLoc}
 !include "{{installer_hooks}}"
 {{/if}}
 
-; ---- Terso: file associations ----
+; ---- Tape: file associations ----
 ;
 ; Replaces Tauri's APP_ASSOCIATE, which the Install section below used to call
 ; once per extension. That macro does two things that break "Open with":
@@ -117,19 +117,19 @@ ${StrLoc}
   DeleteRegKey SHCTX "Software\Classes\${FILECLASS}"
 !macroend
 
-; A shortcut from when the player was Cadence, given the new name.
+; A shortcut from when the player was called something else, given the new name.
 ;
 ; Only one that opens this copy, so a shortcut somebody made to something else
 ; is left alone, and nothing is made where there was none. Renamed and not made
 ; again: it keeps its place on the desktop and any key assigned to it.
-!macro RENAME_SHORTCUT FOLDER
-  !insertmacro IsShortcutTarget "${FOLDER}\${KEPTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+!macro RENAME_SHORTCUT FOLDER OLDNAME
+  !insertmacro IsShortcutTarget "${FOLDER}\${OLDNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
   Pop $0
   ${If} $0 = 1
     ${If} ${FileExists} "${FOLDER}\${PRODUCTNAME}.lnk"
-      Delete "${FOLDER}\${KEPTNAME}.lnk"
+      Delete "${FOLDER}\${OLDNAME}.lnk"
     ${Else}
-      Rename "${FOLDER}\${KEPTNAME}.lnk" "${FOLDER}\${PRODUCTNAME}.lnk"
+      Rename "${FOLDER}\${OLDNAME}.lnk" "${FOLDER}\${PRODUCTNAME}.lnk"
     ${EndIf}
   ${EndIf}
 !macroend
@@ -187,9 +187,10 @@ ${StrLoc}
 !define MINIMUMWEBVIEW2VERSION "{{minimum_webview2_version}}"
 !define WINDOWSUNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall"
 
-; ---- Terso: the name it is installed under ----
+; ---- Tape: the name it is installed under ----
 ;
-; The player was Cadence, by Auva, until 0.10.2, and is installed under those
+; The player was Cadence, by Auva, until 0.10.2, and then Terso until 0.13. It
+; is installed under the first of those
 ; names on every machine that has it. The stock template builds the folder and
 ; the registry keys from the product's name and publisher, so a new name alone
 ; would put a second copy beside the first. These two never change. PRODUCTNAME
@@ -364,7 +365,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 ;    only if a previous installation was detected
 !include "pages\reinstall.nsh"
 ;
-; ---- Terso ----
+; ---- Tape ----
 ; With no page to choose on, the stock function takes the same version to mean
 ; "uninstall first". That would forget a default chosen under "Open with" and
 ; unpin the taskbar button, so the same version is installed over instead.
@@ -390,7 +391,7 @@ Page custom PageReinstallUnlessSame PageLeaveReinstall
 
 ; 7. Installation page
 ;
-; ---- Terso ----
+; ---- Tape ----
 ; The only page anybody sees, so it is drawn as a window of its own and not as
 ; a page of a wizard.
 !define WINDOW_ART "${TAURIDIR}\installer"
@@ -456,10 +457,10 @@ Function .onInit
     StrCpy $PassiveMode 1
   ${EndIf}
 
-  ; ---- Terso: no wizard ----
+  ; ---- Tape: no wizard ----
   ;
   ; The stock template runs passive only when launched with /P, which is what
-  ; the updater passes. Terso turns it on for every launch, so a double-click
+  ; the updater passes. Tape turns it on for every launch, so a double-click
   ; behaves the same way the update does: a progress window, and then the
   ; application. Nobody has ever made a better decision on the "choose install
   ; directory" page than the default it was offered.
@@ -580,7 +581,7 @@ Section Install
 
   ; Create file associations
   ;
-  ; ---- Terso ----
+  ; ---- Tape ----
   ; CADENCE_ASSOCIATE rather than APP_ASSOCIATE: see the macro for why. Runs on
   ; every update too, which is how a copy installed by 0.8.3 or earlier gains
   ; the new class names without being reinstalled.
@@ -625,7 +626,7 @@ Section Install
     WriteRegStr SHCTX "${UNINSTKEY}" $MultiUser.InstallMode 1
   !endif
 
-  ; ---- Terso ----
+  ; ---- Tape ----
   ; Whoever deleted a shortcut does not want it back, so none is made when this
   ; replaces a copy already here. Asked before the entry below is written, which
   ; would make it true of every install.
@@ -665,8 +666,10 @@ Section Install
     WriteRegStr SHCTX "${UNINSTKEY}" "HelpLink" "${HOMEPAGE}"
   !endif
 
-  !insertmacro RENAME_SHORTCUT "$SMPROGRAMS"
-  !insertmacro RENAME_SHORTCUT "$DESKTOP"
+  !insertmacro RENAME_SHORTCUT "$SMPROGRAMS" "${KEPTNAME}"
+  !insertmacro RENAME_SHORTCUT "$SMPROGRAMS" "Terso"
+  !insertmacro RENAME_SHORTCUT "$DESKTOP" "${KEPTNAME}"
+  !insertmacro RENAME_SHORTCUT "$DESKTOP" "Terso"
 
   ; Create start menu shortcut
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
@@ -707,7 +710,7 @@ Function .onInstSuccess
       Return
     ${EndIf}
 
-    ; ---- Terso ----
+    ; ---- Tape ----
     ;
     ; With the wizard gone there is no finish page left to offer a "run now"
     ; tick, so an install that ends in silence leaves the user looking at a
@@ -781,7 +784,7 @@ Section Uninstall
 
   ; Delete app associations
   ;
-  ; ---- Terso ----
+  ; ---- Tape ----
   ; The old classes first, so that CADENCE_UNASSOCIATE finds the extensions
   ; that pointed at them pointing at nothing, and clears them.
   !insertmacro CADENCE_REMOVE_OLD_CLASS "Video"
@@ -859,7 +862,7 @@ Section Uninstall
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${KEPTNAME}"
   ${EndIf}
 
-  ; ---- Terso ----
+  ; ---- Tape ----
   ; Where it was installed. There is one folder it is ever installed in, so
   ; there is nothing here worth keeping for the next time.
   ${If} $UpdateMode <> 1
