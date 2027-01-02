@@ -10,6 +10,7 @@ use super::media::{pipeline, MediaState};
 use crate::library::{self, Index, Library, Report, Song};
 use crate::measured::{Colour, Measured};
 use crate::tags::{self, Format};
+use crate::whereabouts::Where;
 
 const SCAN_PROGRESS: &str = "library-scan";
 
@@ -32,6 +33,34 @@ pub fn library_watch(library: State<'_, Library>, folder: String) -> bool {
 #[tauri::command(async)]
 pub fn library_unwatch(library: State<'_, Library>, folder: String) {
     library.unwatch(&folder);
+}
+
+/// Forget these files, and leave them out of every scan from now on.
+///
+/// The library's record of them and nothing else. No file is touched.
+#[tauri::command(async)]
+pub fn library_forget(library: State<'_, Library>, paths: Vec<String>) {
+    library.forget(&paths);
+}
+
+/// Let back in everything that was taken out by hand. The next scan finds it.
+#[tauri::command(async)]
+pub fn library_restore(library: State<'_, Library>) {
+    library.restore();
+}
+
+/// Where each of these is: there, deleted, or on something not connected.
+///
+/// On a thread of its own, because a server that is off takes its time.
+#[tauri::command]
+pub async fn files_where(
+    library: State<'_, Library>,
+    paths: Vec<String>,
+) -> Result<Vec<Where>, String> {
+    let volumes = library.volumes();
+    tauri::async_runtime::spawn_blocking(move || library::find_all(&paths, &volumes))
+        .await
+        .map_err(|err| err.to_string())
 }
 
 /// Say whether a watched folder holds films, courses or music.

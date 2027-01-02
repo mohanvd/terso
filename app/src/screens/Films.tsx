@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CardGrid, FilmMenu, Meter, ShelfCard, stillAt, VideoCard } from '@/components/library/Cards';
+import { AWAY, CardGrid, FilmMenu, Meter, ShelfCard, stillAt, VideoCard } from '@/components/library/Cards';
 import { Still } from '@/components/library/Artwork';
 import { Segmented } from '@/components/settings/controls';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { useLibraryStore } from '@/store/libraryStore';
 import { useSession } from '@/store/sessionStore';
 import { useSettings } from '@/store/settingsStore';
 import { readSaved, save } from '@/store/storage';
+import { useIsAway } from '@/store/whereStore';
 import { Nothing } from './Nothing';
 import { PageHead } from './PageHead';
 
@@ -151,6 +152,7 @@ function Row({ video, at, section }: { video: Video; at: number; section: 'serie
   );
   const play = () => useSession.getState().openPath(video.path);
   const progress = progressOf(entry);
+  const away = useIsAway()(video.path);
   const seen = entry?.finished && progress === 0;
   const number = section === 'series' ? (episodeOf(video.file)?.number ?? at + 1) : at + 1;
   return (
@@ -176,9 +178,11 @@ function Row({ video, at, section }: { video: Video; at: number; section: 'serie
           </bdi>
           <span className="mt-0.5 flex items-center gap-2.5 text-fg-muted tabular-nums">
             <Meter value={progress} />
-            {progress > 0
-              ? `${formatLength(video.duration - entry!.position)} left`
-              : formatLength(video.duration)}
+            {away
+              ? AWAY
+              : progress > 0
+                ? `${formatLength(video.duration - entry!.position)} left`
+                : formatLength(video.duration)}
           </span>
         </span>
         {seen && (

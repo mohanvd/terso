@@ -28,9 +28,12 @@ import { useMedia } from '@/features/useMedia';
 import { pictureFacts } from '@/lib/facts';
 import { closeMenu, closeMenus } from '@/lib/menus';
 import { titleOf } from '@/lib/videos';
-import { enterCourse } from '@/store/speedStore';
+import { showDialog } from '@/components/library/dialogs';
+import { forgetFiles } from '@/store/forgetting';
+import { enterPace } from '@/store/speedStore';
 import { useSettings } from '@/store/settingsStore';
 import { settingsOpen, useViewStore } from '@/store/viewStore';
+import { lookAgain } from '@/store/whereStore';
 import { setWindowFullscreen } from '@/desktop';
 import { MusicStage } from './MusicStage';
 import { Toaster, useToaster } from '@/components/ui/toaster';
@@ -72,6 +75,12 @@ const IDLE_MS = 2500;
  * double-click. Long enough for a quick pair, short enough not to feel late.
  */
 const CLICK_DELAY_MS = 230;
+
+const LOST_TITLES = {
+  there: 'Can\'t play this file',
+  gone: 'This file is gone',
+  away: 'The drive is not connected',
+} as const;
 
 export interface PlayerSurfaceProps {
   source: MediaSourceInput;
@@ -115,6 +124,7 @@ export function PlayerSurface({
   const loading = useIsLoading();
   const paused = useIsPaused();
   const error = usePlayerError();
+  const lost = usePlayerStore((state) => state.lost);
   const { tracks, selectedAudioId } = useTrackState();
   const probe = usePlayerStore((state) => state.probe);
 
@@ -155,7 +165,11 @@ export function PlayerSurface({
     const { ended, failed } = useSession.getState();
     return usePlayerStore.subscribe((state, previous) => {
       if (state.ended && !previous.ended && !looping) ended();
-      if (state.error && !previous.error) failed();
+      if (state.error && !previous.error) {
+        failed();
+        // Where one file has gone, others may have. None of them should be offered.
+        if (state.lost) void lookAgain();
+      }
     });
   }, [looping]);
 
@@ -176,10 +190,12 @@ export function PlayerSurface({
   const lecture = !isFullscreen && !mini && path !== null ? lesson : null;
   const roomForNotes = useMedia('(min-width: 980px)');
   const course = lesson?.course.id ?? null;
-  React.useEffect(() => {
-    enterCourse(course);
-    return () => enterCourse(null);
-  }, [course]);
+  /* Ahead of the effect that opens the file, because the engine it makes is
+     given the speed as it starts. */
+  React.useEffect(
+    () => enterPace(music ? { kind: 'music' } : { kind: 'video', course }),
+    [music, course],
+  );
 
   // Both belong to this file, and outlive this component unless told.
   React.useEffect(
@@ -693,11 +709,32 @@ export function PlayerSurface({
           <div className="absolute inset-0 z-[19] flex items-center justify-center bg-black/85 p-6">
             <div className="max-w-md rounded-[var(--radius-panel)] border border-line bg-surface-1 p-6 text-center shadow-[var(--shadow-panel)]">
               <Icon name="alert" size={32} className="mx-auto mb-3 text-warning" />
-              <h2 className="text-base font-semibold text-fg">Can&apos;t play this file</h2>
+              <h2 className="text-base font-semibold text-fg">{LOST_TITLES[lost ?? 'there']}</h2>
               <p className="mt-2 text-sm leading-relaxed text-fg-muted">{error}</p>
-              <Button variant="secondary" className="mt-5" onClick={onBack}>
-                Go back
-              </Button>
+              <div className="mt-5 flex justify-center gap-2">
+                <Button variant="secondary" onClick={onBack}>Go back</Button>
+                {lost && path && (
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      // One that will be back has a place in it worth asking about.
+                      lost === 'away'
+                        ? showDialog({ kind: 'forget', paths: [path], name: titleOf(title) })
+                        : void forgetFiles([path])
+                    }
+                  >
+                    Remove from Terso
+                  </Button>
+                )}
+                {lost === 'away' && (
+                  <Button
+                    variant="accent"
+                    onClick={() => mountRef.current && void openSource(source, mountRef.current)}
+                  >
+                    Try again
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}

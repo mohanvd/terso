@@ -2,11 +2,13 @@ import * as React from 'react';
 import { create } from 'zustand';
 import { Dialog, DialogField } from '@/components/ui/dialog';
 import type { Song } from '@/lib/library';
-import { shortFolder } from '@/lib/identity';
+import { pathKey, shortFolder } from '@/lib/identity';
+import { forgetFiles } from '@/store/forgetting';
 import { useLibraryStore } from '@/store/libraryStore';
 import { notify, reasonOf } from '@/store/noticeStore';
 import { usePlaylistStore, type Playlist } from '@/store/playlistStore';
 import { useViewStore } from '@/store/viewStore';
+import { useWhereStore } from '@/store/whereStore';
 import { EditDetails } from './EditDetails';
 
 /**
@@ -20,7 +22,8 @@ type Asked =
   | { kind: 'new-playlist'; paths: string[] }
   | { kind: 'rename-playlist'; list: Playlist }
   | { kind: 'delete-playlist'; list: Playlist }
-  | { kind: 'remove-folder'; folder: string };
+  | { kind: 'remove-folder'; folder: string }
+  | { kind: 'forget'; paths: string[]; name: string };
 
 const useDialogs = create<{ asked: Asked | null }>(() => ({ asked: null }));
 
@@ -40,6 +43,8 @@ export function Dialogs() {
       return <DeletePlaylist list={asked.list} />;
     case 'remove-folder':
       return <RemoveFolder folder={asked.folder} />;
+    case 'forget':
+      return <Forget paths={asked.paths} name={asked.name} />;
     default:
       return null;
   }
@@ -115,6 +120,31 @@ function RemoveFolder({ folder }: { folder: string }) {
             if (view.page.id === folder) visit('home');
           })
           .catch((err: unknown) => notify(reasonOf(err)));
+      }}
+    />
+  );
+}
+
+/** Take files out of every list there is. Said in full, because it takes their places too. */
+function Forget({ paths, name }: { paths: string[]; name: string }) {
+  const gone = useWhereStore((state) => paths.every((path) => state.gone.has(pathKey(path))));
+  const one = paths.length === 1;
+  const files = gone
+    ? `${one ? 'The file is' : 'The files are'} no longer on this computer.`
+    : `${one ? 'The file stays where it is' : 'The files stay where they are'}.`;
+  const rest = one
+    ? 'Where you got to, its bookmarks and its places in playlists are forgotten.'
+    : 'Where you got to, their bookmarks and their places in playlists are forgotten.';
+  return (
+    <Dialog
+      title={`Remove ${name} from Terso?`}
+      description={`${files} ${rest}`}
+      confirm="Remove"
+      destructive
+      onCancel={close}
+      onConfirm={() => {
+        close();
+        void forgetFiles(paths);
       }}
     />
   );

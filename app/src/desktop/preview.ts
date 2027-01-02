@@ -6,8 +6,8 @@
  * would refuse a command it does not have.
  */
 const ANSWERS: Record<string, unknown> = {
-  library_index: { folders: [], kinds: {}, songs: [], videos: [] },
-  library_scan: { songs: 0, videos: 0, changed: false, missing: [] },
+  library_index: { folders: [], kinds: {}, hidden: [], songs: [], videos: [] },
+  library_scan: { songs: 0, videos: 0, changed: false, missing: [], gone: [] },
   playlist_all: [],
   folder_playlist: [],
   subtitles_beside: [],
@@ -19,7 +19,7 @@ const ANSWERS: Record<string, unknown> = {
   music_colour: null,
   media_levels: [],
   plays_all: {},
-  file_is_there: true,
+  files_where: [],
   file_fingerprint: null,
   file_is_gone: false,
   now_playing: null,

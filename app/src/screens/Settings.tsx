@@ -610,7 +610,10 @@ function SubtitlesSection() {
 }
 
 function LibrarySection() {
-  const { folders, songs, sorted, missing, scanning, progress, scan } = useLibraryStore();
+  const { folders, songs, sorted, missing, gone, hidden, scanning, progress, scan, restore } = useLibraryStore();
+  const trouble = (folder: string) =>
+    gone.includes(folder) ? 'Not found' : missing.includes(folder) ? 'Not connected' : null;
+  const tell = (err: unknown) => notify(reasonOf(err));
   const lessons = sorted.courses.reduce((sum, course) => sum + course.videos.length, 0);
   const episodes = sorted.series.reduce((sum, series) => sum + series.videos.length, 0);
   const held = [
@@ -645,7 +648,7 @@ function LibrarySection() {
               <bdi className="min-w-0 flex-1 truncate text-fg" title={folder}>
                 {folder}
               </bdi>
-              {missing.includes(folder) && <span className="shrink-0 text-fg-muted">Not connected</span>}
+              {trouble(folder) && <span className="shrink-0 text-fg-muted">{trouble(folder)}</span>}
               <Hit
                 label={`Remove ${folder}`}
                 icon="close"
@@ -659,7 +662,7 @@ function LibrarySection() {
               Add a folder
             </ActionButton>
             <ActionButton
-              onClick={() => void scan().catch((err: unknown) => notify(reasonOf(err)))}
+              onClick={() => void scan().catch(tell)}
               disabled={scanning || folders.length === 0}
             >
               Look for changes
@@ -667,6 +670,17 @@ function LibrarySection() {
           </div>
         </div>
       </Row>
+      {hidden.length > 0 && (
+        <Row
+          label="Removed by hand"
+          description={`${count(hidden.length, 'file')} in these folders ${hidden.length === 1 ? 'is' : 'are'} kept out of the library`}
+          keywords="hidden removed restore bring back library"
+        >
+          <ActionButton onClick={() => void restore().catch(tell)} disabled={scanning}>
+            Bring back
+          </ActionButton>
+        </Row>
+      )}
     </SettingsGroup>
   );
 }

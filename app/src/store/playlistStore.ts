@@ -30,6 +30,8 @@ interface PlaylistState {
   /** Put tracks at the end, leaving out any the list already holds. */
   add: (id: string, paths: string[]) => Promise<void>;
   removeAt: (id: string, positions: readonly number[]) => Promise<void>;
+  /** Take these files out of every list. */
+  forget: (keys: ReadonlySet<string>) => Promise<void>;
   /** Move one entry to another position. */
   move: (id: string, from: number, to: number) => Promise<void>;
   importFile: () => Promise<Playlist | null>;
@@ -98,6 +100,13 @@ export const usePlaylistStore = create<PlaylistState>((set, get) => {
       await setPaths(id, list.paths.filter((_, at) => !gone.has(at)));
     },
 
+    forget: async (keys) => {
+      for (const { id, paths } of get().lists) {
+        const left = paths.filter((path) => !keys.has(pathKey(path)));
+        if (left.length < paths.length) await setPaths(id, left);
+      }
+    },
+
     move: async (id, from, to) => {
       const list = listOf(id);
       if (!list || from === to || to < 0 || to >= list.paths.length) return;
@@ -133,6 +142,16 @@ export const usePlaylistStore = create<PlaylistState>((set, get) => {
   };
 });
 
+/** An entry of a playlist that is not in the library, and its place in the list. */
+export interface Lost {
+  path: string;
+  at: number;
+}
+
+/** The rest of a playlist: what `tracksOf` has no song for. */
+export const lostOf = (list: Playlist, library: ReadonlyMap<string, Song>): Lost[] =>
+  list.paths.flatMap((path, at) => (library.has(pathKey(path)) ? [] : [{ path, at }]));
+
 export interface Track {
   song: Song;
   /** Where it is in the playlist, which is not its row when others are missing. */
@@ -150,4 +169,9 @@ export function tracksOf(list: Playlist, library: ReadonlyMap<string, Song>): Tr
 export const usePlaylistTracks = (list: Playlist | undefined): Track[] => {
   const library = useLibraryStore((state) => state.songAt);
   return React.useMemo(() => (list ? tracksOf(list, library) : []), [list, library]);
+};
+
+export const usePlaylistLost = (list: Playlist): Lost[] => {
+  const library = useLibraryStore((state) => state.songAt);
+  return React.useMemo(() => lostOf(list, library), [list, library]);
 };

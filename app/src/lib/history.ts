@@ -98,8 +98,10 @@ export function moved(entries: readonly Entry[], from: string, to: string): Entr
 export const rewound = (entries: readonly Entry[], key: string): Entry[] =>
   entries.map((entry) => (entry.key === key ? { ...entry, position: 0 } : entry));
 
-export const forgotten = (entries: readonly Entry[], key: string): Entry[] =>
-  entries.filter((entry) => entry.key !== key);
+export const forgotten = (entries: readonly Entry[], keys: readonly string[]): Entry[] => {
+  const gone = new Set(keys);
+  return entries.filter((entry) => !gone.has(entry.key));
+};
 
 /** From 0 to 1, for the line under a picture. */
 export const progressOf = (entry: Entry | undefined): number =>

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 
 /**
@@ -21,7 +22,9 @@ registerHooks({
         ? new URL(specifier, context.parentURL).href
         : null;
     // Vite finds the extension by itself, and Node does not.
-    return next(path === null ? specifier : path.endsWith('.ts') ? path : `${path}.ts`, context);
+    if (path === null) return next(specifier, context);
+    const ending = ['', '.ts', '.js'].find((end) => /\.[jt]s$/.test(path + end) && existsSync(new URL(path + end)));
+    return next(path + (ending ?? '.ts'), context);
   },
 });
 

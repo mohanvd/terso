@@ -17,7 +17,7 @@ import { closeMenus } from '@/lib/menus';
 import { Tooltip } from '@/components/ui/tooltip';
 import { addFolder } from '@/features/pick';
 import { useNarrow } from '@/features/useMedia';
-import { shortFolder } from '@/lib/identity';
+import { pathKey, shortFolder } from '@/lib/identity';
 import type { Kind } from '@/lib/kinds';
 import { listOf, type Section } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -26,6 +26,7 @@ import { notify, reasonOf } from '@/store/noticeStore';
 import { usePlaylistStore, type Playlist } from '@/store/playlistStore';
 import { useSession } from '@/store/sessionStore';
 import { useView, useViewStore } from '@/store/viewStore';
+import { useWhereStore } from '@/store/whereStore';
 
 const PAGES = [
   { section: 'films', label: 'Films', icon: 'film' },
@@ -46,7 +47,7 @@ const newPlaylist = () => showDialog({ kind: 'new-playlist', paths: [] });
  */
 export function Sidebar() {
   const { page, settings } = useView();
-  const { folders, sorted, songs, missing, scanning, progress } = useLibraryStore();
+  const { folders, sorted, songs, missing, gone, scanning, progress } = useLibraryStore();
   const lists = usePlaylistStore((state) => state.lists);
   const { visit, setSettings } = useViewStore.getState();
 
@@ -120,7 +121,7 @@ export function Sidebar() {
                 icon="folder"
                 label={shortFolder(folder)}
                 hint={folder}
-                away={missing.includes(folder)}
+                trouble={gone.includes(folder) ? 'not found' : missing.includes(folder) ? 'unplugged' : undefined}
                 current={at('folders', folder)}
                 onClick={go('folders', folder)}
               />
@@ -147,13 +148,19 @@ export function Sidebar() {
   );
 }
 
+/** Without the files that were deleted, which would each stop to say so. */
+const present = (paths: readonly string[]) => {
+  const { gone } = useWhereStore.getState();
+  return paths.filter((path) => !gone.has(pathKey(path)));
+};
+
 /** What can be done with a playlist from outside it. */
 function PlaylistMenu({ list, children }: { list: Playlist; children: React.ReactElement }) {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuItem icon="play" onSelect={() => useSession.getState().playList(list.paths, 0, list.name, listOf('playlists', list.id))}>
+        <ContextMenuItem icon="play" onSelect={() => useSession.getState().playList(present(list.paths), 0, list.name, listOf('playlists', list.id))}>
           Play
         </ContextMenuItem>
         <ContextMenuSeparator />
@@ -241,26 +248,26 @@ export interface RowProps extends Omit<React.ComponentPropsWithoutRef<'button'>,
   hint?: string;
   count?: number;
   current: boolean;
-  /** On a drive that is not connected. */
-  away?: boolean;
+  /** Why what is in it cannot be played. */
+  trouble?: 'unplugged' | 'not found' | undefined;
   /** An offer, among places. */
   quiet?: boolean;
 }
 
 const Row = React.forwardRef<HTMLButtonElement, RowProps>(
-  ({ icon, label, hint, count, current, away = false, quiet = false, className, ...props }, ref) => {
+  ({ icon, label, hint, count, current, trouble, quiet = false, className, ...props }, ref) => {
     const narrow = useNarrow();
     const row = (
       <button
         ref={ref}
         type="button"
         aria-current={current ? 'page' : undefined}
-        aria-label={narrow ? `${label}${away ? ', unplugged' : ''}` : undefined}
+        aria-label={narrow ? `${label}${trouble ? `, ${trouble}` : ''}` : undefined}
         className={cn(
           'flex h-8 w-full shrink-0 items-center gap-[11px] rounded-[6px] px-2.5 text-left text-[13px] transition-colors duration-[120ms]',
           'max-[899px]:justify-center max-[899px]:px-0',
           current ? 'bg-selected text-fg' : 'hover:bg-hover hover:text-fg',
-          !current && (away || quiet ? 'text-fg-subtle' : 'text-fg-soft'),
+          !current && (trouble || quiet ? 'text-fg-subtle' : 'text-fg-soft'),
           className,
         )}
         {...props}
@@ -269,16 +276,16 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(
         {!narrow && (
           <>
             <bdi className="min-w-0 truncate">{label}</bdi>
-            {(count !== undefined || away) && (
+            {(count !== undefined || trouble) && (
               <span className="ml-auto shrink-0 text-[12px] text-fg-subtle tabular-nums">
-                {away ? 'unplugged' : count!.toLocaleString()}
+                {trouble ?? count!.toLocaleString()}
               </span>
             )}
           </>
         )}
       </button>
     );
-    const said = [hint ?? (narrow ? label : ''), narrow && away ? 'unplugged' : ''].filter(Boolean).join(', ');
+    const said = [hint ?? (narrow ? label : ''), narrow && trouble].filter(Boolean).join(', ');
     return said ? (
       <Tooltip label={said} side="right">
         {row}

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import '../test/page.ts';
+import { until } from '../test/page.ts';
+
+const { shell } = await import('../test/desktop.ts');
+const { useLibraryStore } = await import('./libraryStore.ts');
 
 const { useSession } = await import('./sessionStore.ts');
 const { usePlayerStore } = await import('./playerStore.ts');
@@ -61,4 +64,42 @@ test('a song fills the window only when the one before it did', () => {
 test('a film always fills it', () => {
   session().openPath('D:\\Films\\Salt Road.mkv');
   assert.equal(filling(), true);
+});
+
+const FOLDER = ['D:\\Songs\\A.mp3', 'D:\\Songs\\B.mp3', 'D:\\Songs\\Clip.mp4', 'D:\\Songs\\D.mp3'];
+const SONGS = FOLDER.filter((path) => path.endsWith('.mp3'));
+const linedUp = () => until('the folder', () => session().queue.items.length > 1);
+
+test('a song brings the other songs of its folder, and no videos', async () => {
+  shell.folder = FOLDER;
+  // As another program may write it.
+  session().openPath('d:/songs/b.mp3');
+  await linedUp();
+  assert.deepEqual(session().queue.items.map((path) => path.at(-5)!.toUpperCase()), ['A', 'B', 'D']);
+  session().next();
+  assert.equal(session().source?.name, 'D.mp3');
+  session().previous();
+  session().previous();
+  assert.equal(session().source?.name, 'A.mp3');
+});
+
+test('a song alone in its album brings its folder too, and a playlist of one does not', async () => {
+  shell.folder = FOLDER;
+  session().playList([FOLDER[1]!], 0, 'Single', 'albums:1');
+  await linedUp();
+  assert.deepEqual(session().queue.items, SONGS);
+  assert.equal(session().queue.cursor, 1);
+
+  session().playList([FOLDER[0]!], 0, 'Mine', 'playlists:1');
+  await new Promise((done) => setTimeout(done, 20));
+  assert.deepEqual(session().queue.items, [FOLDER[0]]);
+});
+
+test('a song taken out of Terso does not come back with its folder', async () => {
+  shell.folder = FOLDER;
+  useLibraryStore.setState({ hidden: [FOLDER[0]!.toLowerCase()] });
+  session().openPath(FOLDER[1]!);
+  await linedUp();
+  assert.deepEqual(session().queue.items, SONGS.slice(1));
+  useLibraryStore.setState({ hidden: [] });
 });

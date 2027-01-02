@@ -32,6 +32,7 @@ mod plays;
 mod snap;
 mod store;
 mod tags;
+mod whereabouts;
 
 use commands::media::{MediaState, Pipeline};
 
@@ -207,6 +208,9 @@ pub fn run() {
             commands::library::library_unwatch,
             commands::library::library_kind,
             commands::library::library_scan,
+            commands::library::library_forget,
+            commands::library::library_restore,
+            commands::library::files_where,
             commands::library::music_tags,
             commands::library::music_format,
             commands::library::music_colour,
@@ -221,11 +225,11 @@ pub fn run() {
             plays::plays_all,
             plays::plays_add,
             plays::plays_move,
+            plays::plays_forget,
             plays::plays_clear,
             commands::pick::pick_picture,
             commands::pick::pick_playlist,
             commands::pick::pick_playlist_target,
-            files::file_is_there,
             fingerprint::file_fingerprint,
             fingerprint::file_is_gone,
             files::folder_playlist,

@@ -23,7 +23,7 @@ interface HistoryState {
   reach: (key: string, position: number, duration: number) => void;
   /** Play it from the beginning next time. */
   rewind: (key: string) => void;
-  remove: (key: string) => void;
+  remove: (...keys: string[]) => void;
   clear: () => void;
 }
 
@@ -123,7 +123,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => {
 
     reach: (key, position, duration) => commit(reached(get().entries, key, position, duration)),
     rewind: (key) => commit(rewound(get().entries, key)),
-    remove: (key) => commit(forgotten(get().entries, key)),
+    remove: (...keys) => commit(forgotten(get().entries, keys)),
     clear: () => {
       commit([]);
       forgetOld();

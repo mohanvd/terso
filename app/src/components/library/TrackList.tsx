@@ -9,9 +9,10 @@ import * as selecting from '@/lib/selection';
 import { cn } from '@/lib/utils';
 import { usePlaysStore } from '@/store/playsStore';
 import { usePlayingPath } from '@/store/sessionStore';
+import { useIsAway } from '@/store/whereStore';
 import { Artwork } from './Artwork';
 import { PlayingBars } from './PlayingBars';
-import { SongMenu } from './SongMenu';
+import { askToForget, SongMenu } from './SongMenu';
 import { dropLine, useReorder } from './useReorder';
 
 export type Column = 'number' | 'sleeve' | 'album' | 'added' | 'plays';
@@ -66,6 +67,7 @@ export function TrackList({
   const reorder = useReorder(rows.ref, (y) => Math.floor(y / rowHeight), songs.length, onMove);
   const playing = usePlayingPath();
   const playingKey = playing && pathKey(playing);
+  const isAway = useIsAway();
   const first = rows.visible[0];
   const last = rows.visible[rows.visible.length - 1];
   const ground = live ? 'bg-live-ground' : 'bg-base';
@@ -100,8 +102,9 @@ export function TrackList({
       rows.reveal(to);
     } else if (key === 'Enter' && selection.cursor >= 0) {
       onPlay(selection.cursor);
-    } else if (key === 'Delete' && onRemove && picked.length > 0) {
-      onRemove(picked);
+    } else if (key === 'Delete' && picked.length > 0) {
+      if (onRemove) onRemove(picked);
+      else askToForget(picked.flatMap((at) => songs[at] ?? []));
     } else if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'a') {
       setSelection(selecting.all(songs.length));
     } else if (key === 'Escape' && picked.length > 0) {
@@ -149,6 +152,7 @@ export function TrackList({
                   artist={artist}
                   discs={discs}
                   plays={plays[pathKey(song.path)]}
+                  away={isAway(song.path)}
                   picked={selection.picked.has(at)}
                   cursor={selection.cursor === at}
                   playing={playingKey !== null && pathKey(song.path) === playingKey}
@@ -195,6 +199,8 @@ interface RowProps {
   artist: string | undefined;
   discs: boolean;
   plays: number | undefined;
+  /** On a drive that is not connected. */
+  away: boolean;
   picked: boolean;
   cursor: boolean;
   playing: boolean;
@@ -218,6 +224,7 @@ function Row({
   artist,
   discs,
   plays,
+  away,
   picked,
   cursor,
   playing,
@@ -228,7 +235,8 @@ function Row({
   onPlay,
 }: RowProps) {
   const has = (column: Column) => columns.includes(column);
-  const by = song.artist && song.artist !== artist ? song.artist : null;
+  const other = song.artist !== artist && song.artist;
+  const by = away ? (other ? `${other}, not connected` : 'Not connected') : other;
   const number = song.track ?? at + 1;
   return (
     <tr
@@ -272,7 +280,7 @@ function Row({
         <bdi
           className={cn(
             'block truncate text-[14px] transition-colors duration-[360ms]',
-            playing ? 'font-semibold text-live' : 'text-fg',
+            playing ? 'font-semibold text-live' : away ? 'text-fg-subtle' : 'text-fg',
           )}
         >
           {song.title}

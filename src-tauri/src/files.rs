@@ -262,18 +262,6 @@ pub fn open_site() -> Result<(), String> {
     Err("only Windows knows how to do this".into())
 }
 
-/// Whether a file is still where the page last saw it.
-///
-/// Asked after a failure rather than before an attempt. The browser reports a
-/// file it cannot fetch and a file it cannot decode as the same thing, a
-/// source it does not support, so a video deleted while it sat in a folder
-/// queue used to be explained as an unsupported format, which is an answer
-/// about the wrong subject entirely.
-#[tauri::command]
-pub fn file_is_there(path: String) -> bool {
-    std::path::Path::new(&path).is_file()
-}
-
 #[cfg(test)]
 mod tests {
     use super::{is_audio, is_video, natural_order, Path};
