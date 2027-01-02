@@ -3,24 +3,30 @@
   "redirects": [
     {
       "source": "/latest.json",
-      "destination": "https://github.com/mohanvd/terso/releases/latest/download/latest.json",
+      "destination": "https://github.com/mohanvd/tape/releases/latest/download/latest.json",
       "permanent": false
     },
     {
       "source": "/download",
-      "destination": "https://github.com/mohanvd/terso/releases/latest/download/Terso-Setup.exe",
+      "destination": "https://github.com/mohanvd/tape/releases/latest/download/Tape-Setup.exe",
       "permanent": false
     },
     {
       "source": "/((?!latest\\.json$|download$|sw\\.js$).*)",
       "has": [{ "type": "host", "value": "cadence.auva.dev" }],
-      "destination": "https://terso.mohanadtarek.com/$1",
+      "destination": "https://tape.mohanadtarek.com/$1",
       "permanent": true
     },
     {
       "source": "/((?!latest\\.json$|download$|sw\\.js$).*)",
       "has": [{ "type": "host", "value": "cadence.mohanadtarek.com" }],
-      "destination": "https://terso.mohanadtarek.com/$1",
+      "destination": "https://tape.mohanadtarek.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/((?!latest\\.json$|download$|sw\\.js$).*)",
+      "has": [{ "type": "host", "value": "terso.mohanadtarek.com" }],
+      "destination": "https://tape.mohanadtarek.com/$1",
       "permanent": true
     }
   ],
