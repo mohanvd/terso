@@ -8,7 +8,7 @@ import { ShuffleToggle } from '@/components/library/PlayAll';
 import { HiddenRange } from '@/components/ui/hidden-range';
 import { Hit } from '@/components/ui/hit';
 import { toggleMini } from '@/features/mini';
-import { useMedia, useRoomForQueue } from '@/features/useMedia';
+import { useMedia, useRoomForPanel } from '@/features/useMedia';
 import { useLevels } from '@/features/useLevels';
 import { useScrub } from '@/features/useScrub';
 import { formatTime } from '@/lib/format';
@@ -22,6 +22,7 @@ import { useIsPaused } from '@/store/playerStore';
 import { useQueueControls, useSession } from '@/store/sessionStore';
 import { useViewStore } from '@/store/viewStore';
 import { PlayPause, useHint } from './Buttons';
+import { Lyrics } from './Lyrics';
 
 /** In full screen everything but the record goes after this long without a hand on it. */
 const IDLE_MS = 3000;
@@ -33,8 +34,9 @@ const REPEAT = { off: 'Repeat', all: 'Repeating all', one: 'Repeating this song'
  *
  * The transport's other size. The sleeve is in the middle and its colour is the
  * room; the song is at its foot on one side and what comes next on the other;
- * and the song's own shape is the timeline, from edge to edge. Nothing here
- * reads the sound: see `MusicStage` for why there is no spectrum.
+ * and the song's own shape is the timeline, from edge to edge. Asked for, its
+ * words take the larger half, and the sleeve and the names share the other.
+ * Nothing here reads the sound: see `MusicStage` for why there is no spectrum.
  */
 export function Listening({
   path,
@@ -57,10 +59,11 @@ export function Listening({
 }) {
   const queue = useQueueControls();
   const label = useSession((state) => state.label);
-  const room = useRoomForQueue();
+  const room = useRoomForPanel();
   /* Its own, and shut to begin with. The library has the queue beside it
      because there is a page to go back to; here it would be half the room. */
   const [queueOpen, setQueueOpen] = React.useState(false);
+  const lyrics = useViewStore((state) => state.lyricsLarge);
   const paused = useIsPaused();
   const idle = useIdle(fullscreen);
   const hint = useHint();
@@ -111,17 +114,21 @@ export function Listening({
             if (!(event.target as Element).closest('button')) onFullscreen();
           }}
         >
-          <div className="grid size-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] content-center items-end gap-x-[clamp(20px,3cqw,56px)] portrait:grid-cols-1 portrait:justify-items-center portrait:gap-y-6">
-            <Words song={song} title={title} path={path} />
-            <Artwork
-              key={path}
-              path={path}
-              {...(song && { version: song.modified })}
-              width={1400}
-              className="aspect-square w-[min(94cqh,46cqw,860px)] rounded-[8px] shadow-[var(--cd-lift-4)] animate-in fade-in-0 zoom-in-[.97] duration-[360ms] portrait:-order-1 portrait:w-[min(66cqh,92cqw)]"
-            />
-            {!queueOpen && <Next className="justify-self-end portrait:hidden" />}
-          </div>
+          {lyrics ? (
+            <div className="grid size-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] grid-rows-[minmax(0,1fr)] gap-x-[clamp(28px,6cqw,110px)] portrait:grid-cols-1 portrait:grid-rows-[auto_minmax(0,1fr)] portrait:gap-y-4">
+              <div className="flex min-w-0 flex-col justify-center gap-[clamp(12px,3cqh,28px)] portrait:flex-row portrait:items-center portrait:justify-start">
+                <Sleeve path={path} song={song} className="w-[min(64cqh,100%)] portrait:w-[22cqw] portrait:shrink-0" />
+                <Words song={song} title={title} path={path} small />
+              </div>
+              <Lyrics path={path} song={song} large />
+            </div>
+          ) : (
+            <div className="grid size-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] content-center items-end gap-x-[clamp(20px,3cqw,56px)] portrait:grid-cols-1 portrait:justify-items-center portrait:gap-y-6">
+              <Words song={song} title={title} path={path} />
+              <Sleeve path={path} song={song} className="w-[min(94cqh,46cqw,860px)] portrait:-order-1 portrait:w-[min(66cqh,92cqw)]" />
+              {!queueOpen && <Next className="justify-self-end portrait:hidden" />}
+            </div>
+          )}
         </div>
 
         <footer className="shrink-0 px-[clamp(20px,4vw,72px)] pt-[clamp(8px,2.4vh,28px)] pb-[clamp(10px,2.6vh,30px)]">
@@ -152,6 +159,13 @@ export function Listening({
               />
             </div>
             <div className="flex items-center justify-end gap-1">
+              <Hit
+                label={lyrics ? 'Hide the lyrics' : 'Lyrics'}
+                icon="lyrics"
+                pressed={lyrics}
+                dot
+                onClick={() => useViewStore.getState().setLyricsLarge(!lyrics)}
+              />
               <Hit
                 label={queueOpen ? 'Hide the queue' : 'Show the queue'}
                 icon="queue"
@@ -191,8 +205,34 @@ export function Listening({
   );
 }
 
+function Sleeve({ path, song, className }: { path: string | null; song: Song | null; className: string }) {
+  return (
+    <Artwork
+      key={path}
+      path={path}
+      {...(song && { version: song.modified })}
+      width={1400}
+      className={cn(
+        'aspect-square rounded-[8px] shadow-[var(--cd-lift-4)] animate-in fade-in-0 zoom-in-[.97] duration-[360ms]',
+        className,
+      )}
+    />
+  );
+}
+
 /** What it is, who it is by and what it is from, with the way to each. */
-function Words({ song, title, path }: { song: Song | null; title: string; path: string | null }) {
+function Words({
+  song,
+  title,
+  path,
+  small = false,
+}: {
+  song: Song | null;
+  title: string;
+  path: string | null;
+  /** Under the sleeve, when the words of the song have the room. */
+  small?: boolean;
+}) {
   const albums = useLibraryStore((state) => state.albums);
   const album = React.useMemo(
     () => (path ? albums.find((entry) => entry.songs.some((each) => each.path === path)) : undefined),
@@ -202,11 +242,12 @@ function Words({ song, title, path }: { song: Song | null; title: string; path: 
   const year = song?.year ?? album?.year;
   const name = song?.title ?? stemOf(title);
   return (
-    <div key={path} className="relative z-10 w-full min-w-0 animate-in fade-in-0 duration-[360ms] portrait:text-center">
+    <div key={path} className={cn('relative z-10 w-full min-w-0 animate-in fade-in-0 duration-[360ms]', !small && 'portrait:text-center')}>
       <h1
         className={cn(
-          'line-clamp-4 font-display leading-[1.15] font-semibold tracking-[-0.01em] text-balance text-fg',
-          name.length > 24 ? 'text-[clamp(18px,2.5cqw,44px)]' : 'text-[clamp(20px,3.3cqw,60px)]',
+          'font-display leading-[1.15] font-semibold tracking-[-0.01em] text-balance text-fg',
+          small ? 'line-clamp-2' : 'line-clamp-4',
+          small || name.length > 24 ? 'text-[clamp(18px,2.5cqw,44px)]' : 'text-[clamp(20px,3.3cqw,60px)]',
         )}
       >
         <bdi>{name}</bdi>

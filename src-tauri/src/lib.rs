@@ -18,6 +18,7 @@ mod film;
 mod fingerprint;
 mod fonts;
 mod library;
+mod lyrics;
 mod measured;
 mod media;
 #[cfg(desktop)]
@@ -199,6 +200,8 @@ pub fn run() {
             commands::media::media_probe,
             commands::media::media_facts,
             commands::media::media_levels,
+            lyrics::lyrics_here,
+            lyrics::lyrics_online,
             commands::media::media_subtitle,
             commands::media::media_script,
             commands::media::media_font_names,
@@ -292,6 +295,10 @@ pub fn run() {
             let cache = app.path().app_cache_dir().ok();
             app.manage(measured::Measured::new(
                 cache.as_ref().map(|dir| dir.join("measured")),
+            ));
+            app.manage(lyrics::Lyrics::new(
+                cache.as_ref().map(|dir| dir.join("lyrics")),
+                &app.package_info().version.to_string(),
             ));
 
             tauri::async_runtime::spawn(async move {

@@ -18,6 +18,8 @@ const ANSWERS: Record<string, unknown> = {
   music_format: null,
   music_colour: null,
   media_levels: [],
+  lyrics_here: null,
+  lyrics_online: null,
   plays_all: {},
   files_where: [],
   file_fingerprint: null,

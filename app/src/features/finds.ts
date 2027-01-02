@@ -3,7 +3,7 @@ import { showDialog } from '@/components/library/dialogs';
 import { BINDINGS, hintOf } from '@/features/keyboard/useKeyboardShortcuts';
 import { canMini, toggleMini } from '@/features/mini';
 import { addFolder, openFile } from '@/features/pick';
-import { toggleQueue } from '@/features/useMedia';
+import { togglePanel } from '@/features/useMedia';
 import { shortFolder } from '@/lib/identity';
 import { lessonTitle } from '@/lib/kinds';
 import type { Album, Artist, Song } from '@/lib/library';
@@ -143,7 +143,8 @@ export function commands(): Find[] {
     if (isMusic(session.source)) {
       if (!view.player) offer('Now playing', 'up', () => setPlayer(true), 'full view listening large sleeve', 'F');
       offer(session.queue.shuffle ? 'Turn shuffle off' : 'Shuffle', 'shuffle', session.toggleShuffle, 'random');
-      offer('Show or hide the queue', 'queue', toggleQueue, 'up next');
+      offer('Show or hide the queue', 'queue', () => togglePanel('queue'), 'up next');
+      offer('Show or hide the lyrics', 'lyrics', () => togglePanel('lyrics'), 'words song sing karaoke lrc');
     }
   }
   if (canMini()) offer('Mini player', 'miniPlayer', () => void toggleMini(), 'small window picture in picture pip', 'Ctrl M');

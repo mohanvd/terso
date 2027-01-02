@@ -8,6 +8,18 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-02
+
+### Added
+
+- **Lyrics.** The microphone beside the queue opens them next to the page, and in
+  the full view they stand large beside the sleeve. The line being sung is lit and
+  stays in place. Press another line to go to it.
+- Tape reads the lyrics in the song's own file, then an `.lrc` file of the same
+  name beside it. For a song with neither, it can look on LRCLIB. That is off until
+  you ask for it: it sends the title, artist and length, and keeps what it finds.
+  It can be switched off in Settings, Library.
+
 ## [0.14.1] - 2027-01-02
 
 ### Changed
@@ -1167,7 +1179,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/tape/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/mohanvd/tape/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/mohanvd/tape/releases/tag/v0.15.0
 [0.14.1]: https://github.com/mohanvd/tape/releases/tag/v0.14.1
 [0.14.0]: https://github.com/mohanvd/tape/releases/tag/v0.14.0
 [0.13.2]: https://github.com/mohanvd/terso/releases/tag/v0.13.2

@@ -40,6 +40,11 @@ percent-encoding = "2"
 uuid = { version = "1", features = ["v4"] }
 tokio = { version = "1", features = ["io-util", "net", "process", "rt", "sync", "time"] }
 
+# Asking LRCLIB for the words of a song. Both are what the updater is already
+# built with, and it brings the rest of what they need.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
 # Knowing a file again after it has moved. Already in Tauri's tree.
 sha2 = "0.11"
 

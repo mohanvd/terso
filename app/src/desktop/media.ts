@@ -115,6 +115,24 @@ export const probeMedia = (path: string): Promise<Record<string, unknown> | null
 /** How loud a file is from beginning to end, as numbers up to 255. Empty when it cannot be heard. */
 export const mediaLevels = (path: string): Promise<number[]> => ask('media_levels', [], { path });
 
+/** What this computer has of a song's words: in the file, and in an `.lrc` beside it. */
+export const lyricsHere = (path: string): Promise<{ inside: string | null; beside: string | null }> =>
+  ask('lyrics_here', { inside: null, beside: null }, { path });
+
+export interface SongName {
+  title: string;
+  artist: string;
+  duration: number;
+}
+
+/**
+ * A song's words from LRCLIB. Unless `online`, only ones found before.
+ *
+ * Rejects when it could not be asked, which is not the same as having none.
+ */
+export const lyricsOnline = (song: SongName, online: boolean): Promise<{ text: string; instrumental: boolean } | null> =>
+  call('lyrics_online', { ...song, online });
+
 export interface FilmFacts {
   /** Bits to each colour of the picture. */
   bits: number | null;

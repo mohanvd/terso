@@ -258,6 +258,7 @@
     :root:not([data-motion='full']) *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 
@@ -266,6 +267,7 @@
   :root[data-motion='reduce'] *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

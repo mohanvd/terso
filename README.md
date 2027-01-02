@@ -106,6 +106,9 @@ installer is not allowed to make it.
   converted to FLAC rather than to AAC
 - Albums, artists, songs and playlists, read from the tags. An album says how it
   is stored, and a song's position is drawn as its own waveform
+- Lyrics that follow the song, from its own file or an `.lrc` beside it. If you turn
+  it on, Tape looks for the rest on [LRCLIB](https://lrclib.net), which is sent the
+  title, artist and length
 - Shuffle, repeat, and a queue beside the page that keeps what you added apart from
   the rest of the album
 - Import an `.m3u` from a phone or another player and it finds the music by
