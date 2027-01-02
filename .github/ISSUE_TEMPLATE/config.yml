@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security problem
-    url: https://github.com/mohanvd/terso/security/policy
+    url: https://github.com/mohanvd/tape/security/policy
     about: Privately, by email, not here. An issue is public from the moment it is opened.
-  - name: Download Terso
-    url: https://terso.mohanadtarek.com
-    about: The installer, and what Terso does.
+  - name: Download Tape
+    url: https://tape.mohanadtarek.com
+    about: The installer, and what Tape does.

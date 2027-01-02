@@ -1,7 +1,7 @@
 libmpv
 
 libmpv-2.dll in this folder is libmpv, the library of the mpv player. It is a
-separate library with its own authors and its own terms, and nothing in Terso's
+separate library with its own authors and its own terms, and nothing in Tape's
 licence takes away from them.
 
   Version   v0.42.0-325-gd24e7fb002, with FFmpeg N-131250-g70efb289e in it
@@ -20,7 +20,7 @@ file version 3 or later.
 
 The file is as it was published. You may put your own build of libmpv here in its
 place, under the same name. You may take it apart to find out why your build does
-not work with Terso.
+not work with Tape.
 
 Beside this text:
 
@@ -41,4 +41,4 @@ Other libraries are linked into the same file, each under its own licence:
                   uchardet (1.1), https://www.freedesktop.org/wiki/Software/uchardet
   Their own       bzip2, FreeType (FTL), libjpeg-turbo, libpng, SDL, zimg, zlib
 
-They are in the file as it was published. Terso does not use all of them.
+They are in the file as it was published. Tape does not use all of them.

@@ -34,7 +34,7 @@ struct Chip {
     name: String,
     /// Borrows the computer's memory, which is what a built-in chip does.
     built_in: bool,
-    /// The screen Terso is on is plugged into it.
+    /// The screen Tape is on is plugged into it.
     shows_us: bool,
 }
 

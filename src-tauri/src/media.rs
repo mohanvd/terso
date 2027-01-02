@@ -83,7 +83,7 @@ pub const COPYABLE_AUDIO: &[&str] = &["aac", "mp3", "flac", "opus"];
 /// What this decides is what a track is converted *to* when it cannot be
 /// copied: FLAC rather than AAC. The same samples in a container the webview
 /// reads, at a larger size and at no cost to what was recorded. Everything not
-/// named here was already lossy before Terso saw it, and converting it again
+/// named here was already lossy before Tape saw it, and converting it again
 /// to AAC loses nothing the first encoder had not already discarded.
 ///
 /// FLAC is on the list even though it is also copyable, because the list is a
@@ -494,7 +494,7 @@ fn encoder_args(encoder: &str) -> &'static [&'static str] {
 ///
 /// Each candidate is made to encode a frame rather than merely appear in
 /// `-encoders`. The listing describes the build, which is the same on every
-/// machine Terso is installed on; whether `h264_nvenc` can open a session
+/// machine Tape is installed on; whether `h264_nvenc` can open a session
 /// depends on there being an NVIDIA card in front of it. Choosing off the
 /// listing picks the same encoder everywhere and fails everywhere it is wrong,
 /// and it now fails visibly: converting is how HEVC reaches the browser, not a
@@ -592,7 +592,7 @@ async fn handle(
         route.as_str(),
         "/stream" | "/frame" | "/artwork" | "/subtitle-image" | "/attachment" | "/font"
     ) {
-        return Ok(text(StatusCode::NOT_FOUND, "Terso does not serve that."));
+        return Ok(text(StatusCode::NOT_FOUND, "Tape does not serve that."));
     }
 
     let params = query(request.uri());
@@ -1006,7 +1006,7 @@ impl Media {
         fallbacks
     }
 
-    /// A file's streams, with what Terso intends to do about them attached.
+    /// A file's streams, with what Tape intends to do about them attached.
     pub async fn describe(&self, path: &str) -> Result<serde_json::Value, String> {
         let mut probe = self.probe(path).await?;
         let (copy_video, copy_audio) = Self::decisions(&probe, None);
@@ -1716,7 +1716,7 @@ mod tests {
         assert!(!args.iter().any(|arg| arg == "aac"));
     }
 
-    /// And the other way: AC-3 was lossy before Terso saw it, so AAC costs
+    /// And the other way: AC-3 was lossy before Tape saw it, so AAC costs
     /// nothing that was still there to lose, and costs far less to store.
     #[test]
     fn lossy_audio_still_converts_to_aac() {

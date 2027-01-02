@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Terso",
+  "productName": "Tape",
   "mainBinaryName": "cadence",
   "version": "../package.json",
   "identifier": "dev.auva.cadence",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Terso",
+        "title": "Tape",
         "width": 1280,
         "height": 760,
         "minWidth": 640,
@@ -59,7 +59,7 @@
     "copyright": "Copyright © 2026 Mohanad Tarek",
     "category": "Video",
     "shortDescription": "Everything plays. A keyboard-first media player.",
-    "longDescription": "Terso is a keyboard-first media player for Windows. It carries its own decoder, so the files other players hand back play here, and it keeps your music library in the same quiet window.",
+    "longDescription": "Tape is a keyboard-first media player for Windows. It carries its own decoder, so the files other players hand back play here, and it keeps your music library in the same quiet window.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -127,8 +127,9 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://terso.mohanadtarek.com/latest.json",
-        "https://github.com/mohanvd/terso/releases/latest/download/latest.json"
+        "https://tape.mohanadtarek.com/latest.json",
+        "https://github.com/mohanvd/tape/releases/latest/download/latest.json",
+        "https://terso.mohanadtarek.com/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhFNjEwNTU5NjVEM0U2NkYKUldSdjV0TmxXUVZoamh2QjhKOGRKYVUyMHBaTFFaSCtaeThmVkp3Tm44QWJTUHNBTXQzZ0grMTMK"
     }

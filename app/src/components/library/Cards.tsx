@@ -404,7 +404,7 @@ export function ShelfCard({ shelf, section, under }: {
             showDialog({ kind: 'forget', paths: shelf.videos.map((video) => video.path), name: shelf.name })
           }
         >
-          Remove from Terso
+          Remove from Tape
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
@@ -420,7 +420,7 @@ export function FilmMenu({ path, entry, onPlay, children }: {
 }) {
   const { rewind, remove } = useHistoryStore.getState();
   const partway = progressOf(entry) > 0;
-  // Anywhere else, the history is all Terso has of it.
+  // Anywhere else, the history is all Tape has of it.
   const inLibrary = useLibraryStore((state) => path !== null && state.videoAt.has(pathKey(path)));
   return (
     <ContextMenu>
@@ -458,7 +458,7 @@ export function FilmMenu({ path, entry, onPlay, children }: {
             icon="close"
             onSelect={() => showDialog({ kind: 'forget', paths: [path], name: titleOf(nameOf(path)) })}
           >
-            Remove from Terso
+            Remove from Tape
           </ContextMenuItem>
         )}
       </ContextMenuContent>

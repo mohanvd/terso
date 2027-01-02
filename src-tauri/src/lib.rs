@@ -1,4 +1,4 @@
-//! Terso's shell: the window, the files on disk and the decoder behind it.
+//! Tape's shell: the window, the files on disk and the decoder behind it.
 //!
 //! What the page may ask for is in `commands`; the rest is what answers.
 
@@ -36,9 +36,9 @@ mod whereabouts;
 
 use commands::media::{MediaState, Pipeline};
 
-/// The file Terso was last asked to open and has not opened yet, if any.
+/// The file Tape was last asked to open and has not opened yet, if any.
 ///
-/// Double-clicking a video, or "Open with → Terso", starts a process with the
+/// Double-clicking a video, or "Open with → Tape", starts a process with the
 /// path as a plain argv entry. That can happen before the page exists, or while
 /// it is loading, and Tauri drops an event nobody is listening for. So the path
 /// waits here and the page collects it. Only the last one is kept: of several
@@ -160,7 +160,7 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
         // A second launch is someone double-clicking another video while
-        // Terso is already open. Opening a second window there would be
+        // Tape is already open. Opening a second window there would be
         // wrong. Hand the path to the running window and raise it instead.
         if let Some(path) = file_from_args(&argv, Path::new(&cwd)) {
             // The event only says that a file is waiting. A page that is still
@@ -305,7 +305,7 @@ pub fn run() {
                 let settled = match started {
                     Ok(media) => Pipeline::Ready(media),
                     Err(err) => {
-                        eprintln!("Terso: no playback pipeline ({err})");
+                        eprintln!("Tape: no playback pipeline ({err})");
                         Pipeline::Unavailable
                     }
                 };
@@ -323,7 +323,7 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Terso");
+        .expect("error while running Tape");
 }
 
 #[cfg(all(test, windows))]

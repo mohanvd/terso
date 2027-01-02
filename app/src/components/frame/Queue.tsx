@@ -232,7 +232,7 @@ function Entry({
             icon="close"
             onSelect={() => showDialog({ kind: 'forget', paths: [path], name: stemOf(nameOf(path)) })}
           >
-            Remove from Terso
+            Remove from Tape
           </ContextMenuItem>
         </ContextMenuContent>
       )}

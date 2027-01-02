@@ -109,7 +109,7 @@ const OPTIONS: [(&str, &str); 41] = [
     ("hr-seek", "yes"),
     ("target-colorspace-hint", "auto"),
     ("audio-pitch-correction", "yes"),
-    ("audio-client-name", "Terso"),
+    ("audio-client-name", "Tape"),
     ("volume-max", "100"),
     ("sid", "no"),
     // A picture anything can open, whatever the film was made for.
@@ -702,7 +702,7 @@ impl Stage {
                 let now = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .unwrap_or_default();
-                let file = folder.join(format!("terso-screenshot-{}.png", now.as_millis()));
+                let file = folder.join(format!("tape-screenshot-{}.png", now.as_millis()));
                 mpv.command(&["screenshot-to-file", &file.to_string_lossy(), "video"])
             });
             let _ = answer.send(saved);

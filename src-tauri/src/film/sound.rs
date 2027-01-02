@@ -62,7 +62,7 @@ impl Sound {
             .map(|((name, shape), db)| format!("{name}={shape}:g={db:.2},"))
             .collect();
         format!(
-            "@terso:lavfi=[{bands}volume@boost=volume={:.3},\
+            "@tape:lavfi=[{bands}volume@boost=volume={:.3},\
              alimiter=limit=0.84:attack=3:release=250:level=0]",
             self.boost()
         )
@@ -72,7 +72,7 @@ impl Sound {
     /// would break the sound for a moment at every step of a slider.
     pub fn adjustments(&self) -> Vec<[String; 5]> {
         let say = |what: &str, value: String, to: &str| {
-            ["af-command", "terso", what, &value, to].map(String::from)
+            ["af-command", "tape", what, &value, to].map(String::from)
         };
         let mut all = vec![say(
             "volume",

@@ -47,7 +47,7 @@ test('nothing is done on closing when there is no update', async () => {
   assert.equal(closing.last, null);
 });
 
-test('an update is fetched, and not installed until Terso is closed', async () => {
+test('an update is fetched, and not installed until Tape is closed', async () => {
   await useUpdates.getState().check();
   assert.equal(useUpdates.getState().status, 'ready');
   assert.equal(useUpdates.getState().version, '1.1.0');
@@ -59,7 +59,7 @@ test('an update is fetched, and not installed until Terso is closed', async () =
   assert.ok(left > 0 && left < asked.length, 'places are saved before the installer ends the process');
 });
 
-test('asked for now, it starts Terso again', async () => {
+test('asked for now, it starts Tape again', async () => {
   await useUpdates.getState().check();
   await useUpdates.getState().install();
   assert.equal(installs().length, 1);

@@ -1,43 +1,44 @@
 <p align="center">
-  <a href="https://terso.mohanadtarek.com">
-    <img src="brand/social/readme-banner.png" alt="Terso. Everything plays. A keyboard-first media player for Windows." width="100%">
+  <a href="https://tape.mohanadtarek.com">
+    <img src="brand/social/readme-banner.png" alt="Tape" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mohanvd/terso/releases/latest"><img src="https://img.shields.io/github/v/release/mohanvd/terso?style=flat-square&label=release&labelColor=12110F&color=F97C3D" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-F3F1F0?style=flat-square&labelColor=12110F" alt="Windows 10 and 11">
-  <a href="https://github.com/mohanvd/terso/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mohanvd/terso/ci.yml?branch=main&style=flat-square&label=ci&labelColor=12110F" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-free%20to%20use-A6A4A3?style=flat-square&labelColor=12110F" alt="Licence: free to use, proprietary"></a>
+  <a href="https://github.com/mohanvd/tape/releases/latest"><img src="https://img.shields.io/github/v/release/mohanvd/tape?style=flat-square&label=release&labelColor=0E0F11&color=4C93FF" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-F3F1F0?style=flat-square&labelColor=0E0F11" alt="Windows 10 and 11">
+  <a href="https://github.com/mohanvd/tape/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mohanvd/tape/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0E0F11" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-free%20to%20use-A6A4A3?style=flat-square&labelColor=0E0F11" alt="Licence: free to use, proprietary"></a>
 </p>
 
 <p align="center">
-  <a href="https://terso.mohanadtarek.com/download"><b>Download for Windows</b></a>
+  <a href="https://tape.mohanadtarek.com/download"><b>Download for Windows</b></a>
   &nbsp;·&nbsp;
-  <a href="https://terso.mohanadtarek.com">Website</a>
+  <a href="https://tape.mohanadtarek.com">Website</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/mohanvd/terso/issues/new/choose">Report a problem</a>
+  <a href="https://github.com/mohanvd/tape/issues/new/choose">Report a problem</a>
 </p>
 
 <br>
 
-**Terso** (ترسو) is a keyboard-first media player for Windows. It carries its own
+**Tape** is a keyboard-first media player for Windows. It carries its own
 decoder, so the MKV that stalls everywhere else plays here, and it keeps your
-films, series, courses and music in the same quiet window.
+films, series, courses and music in the same quiet window. It was called Terso
+until version 0.13.2.
 
 No account, no administrator rights, no telemetry. Files are read from disk
 and never leave it.
 
 <p align="center">
-  <img src="brand/screenshots/home.png" alt="Home in Terso: a film to go on with, the next episode and lesson beside it, and the library down the left." width="100%">
+  <img src="brand/screenshots/home.png" alt="Home in Tape: a film to go on with, the next episode and lesson beside it, and the library down the left." width="100%">
 </p>
 
 ## Install
 
-Download it from [terso.mohanadtarek.com](https://terso.mohanadtarek.com) and open it.
-It asks nothing, needs no administrator rights, and starts Terso when it is done.
+Download it from [tape.mohanadtarek.com](https://tape.mohanadtarek.com) and open it.
+It asks nothing, needs no administrator rights, and starts Tape when it is done.
 
 **Windows will warn you first.** The installer is not signed with a certificate
 Windows knows, because those are paid for every year, so Windows cannot say who
@@ -48,14 +49,14 @@ made it. It says the same about any new program without one. To go on:
 2. At "Windows protected your PC", choose **More info**, then **Run anyway**.
 
 Only do this for a copy from the address above or from this repository's
-[releases](https://github.com/mohanvd/terso/releases). If Smart App Control is
+[releases](https://github.com/mohanvd/tape/releases). If Smart App Control is
 on in Windows Security, it blocks the installer and offers no way past.
 
-Terso updates itself: new releases are downloaded in the background and
-applied when you close it. Each one is checked against Terso's own key
+Tape updates itself: new releases are downloaded in the background and
+applied when you close it. Each one is checked against Tape's own key
 before it is installed. To make it the player for a kind of file,
 right-click one, choose **Open with** > **Choose another app**, pick
-**Terso** and tick **Always**. Windows reserves that choice for you, so an
+**Tape** and tick **Always**. Windows reserves that choice for you, so an
 installer is not allowed to make it.
 
 ## What it does
@@ -65,7 +66,7 @@ installer is not allowed to make it.
 - Home puts the most recent unfinished thing first, with the next episode and the
   next lesson beside it. Under them are what was added this week and the albums
   played lately
-- Add a folder and Terso works out what is in it. Films, series, courses and music
+- Add a folder and Tape works out what is in it. Films, series, courses and music
   have pages of their own, and episodes are told from films by their names, in
   Arabic too
 - **Ctrl+K** searches everything from anywhere: films, episodes, songs, albums,
@@ -148,7 +149,7 @@ installer is not allowed to make it.
 
 ```
 app/         the player: a React interface, built with Vite
-site/        terso.mohanadtarek.com: an Astro page that ships no JavaScript
+site/        tape.mohanadtarek.com: an Astro page that ships no JavaScript
 src-tauri/   the shell: a native window, written in Rust
 brand/       the mark, the design tokens and the brand guide
 ```
@@ -164,7 +165,7 @@ read it against when the two disagree.
 
 ## Building from source
 
-Terso is a [Tauri](https://tauri.app) application: a React interface in a
+Tape is a [Tauri](https://tauri.app) application: a React interface in a
 native window, with the shell written in Rust.
 
 You will need [Node.js](https://nodejs.org) 22 or newer, the
@@ -188,7 +189,7 @@ shell.
 
 Seven things are worth knowing, because none of them has anywhere to say so:
 
-- Terso plays what it plays because FFmpeg is bundled with it. The binaries
+- Tape plays what it plays because FFmpeg is bundled with it. The binaries
   are not in the repository: they are 138MB of somebody else's build output and
   go stale the moment upstream fixes a decoder, so `npm run fetch:ffmpeg`
   downloads a pinned LGPL build into `src-tauri/ffmpeg/`. The bundler treats
@@ -220,7 +221,7 @@ Seven things are worth knowing, because none of them has anywhere to say so:
   and registry keys keep the name Cadence, so that it upgrades in place.
   Each is commented in place. It has to be re-pinned when the CLI is upgraded.
 - The updater runs that same installer with `/P /R /UPDATE`, and without `/R` when
-  Terso is being closed, so that it is not started again. Anything done to
+  Tape is being closed, so that it is not started again. Anything done to
   the template has to leave those working. The `Installer` workflow proves the
   registry half of that on every change to the template: it builds the
   installer, upgrades the last release to it, uninstalls, and checks what each
@@ -236,7 +237,7 @@ Seven things are worth knowing, because none of them has anywhere to say so:
 
 Releases are cut from tags. Pushing a `v*` tag builds the installer, signs it,
 and opens a draft release with the update manifest attached; publishing that
-draft is what delivers the update to everyone already running Terso.
+draft is what delivers the update to everyone already running Tape.
 
 `package.json` is the only place a version number is written: the installer and
 the version the interface reports are both read from it.
@@ -256,8 +257,8 @@ through the site:
 
 | Address | Redirects to | Who asks for it |
 |---|---|---|
-| `terso.mohanadtarek.com/download` | `Terso-Setup.exe` on the latest release | the download button |
-| `terso.mohanadtarek.com/latest.json` | the update manifest on the latest release | the updater |
+| `tape.mohanadtarek.com/download` | `Tape-Setup.exe` on the latest release | the download button |
+| `tape.mohanadtarek.com/latest.json` | the update manifest on the latest release | the updater |
 
 The player was called Cadence up to 0.10.2. The folder it is installed in and
 everything it saves keep that name, so that an update finds what is already
@@ -265,20 +266,20 @@ there. See [brand/README.md](brand/README.md).
 
 Both also answer at `cadence.auva.dev`, where the site used to live, and always
 have to: every copy up to 0.10.2 asks for its updates there and nowhere else.
-Later ones ask `terso.mohanadtarek.com` and then this repository's latest release.
+Later ones ask `tape.mohanadtarek.com` and then this repository's latest release.
 Everything else there, and at `cadence.mohanadtarek.com`, redirects to the new
 address.
 
 They are ordinary redirects in `site/vercel.json`. This indirection is not
 decoration. `latest.json`'s address is compiled into every binary ever shipped
 and can never be changed retroactively, so it has to name something we will own
-for as long as Terso exists. The files have moved twice already, out of this
+for as long as Tape exists. The files have moved twice already, out of this
 repository and back into it, and the second move was one line of `vercel.json`
 because of this; it must never again be a new build.
 
 The workflow uploads the installer twice: under the bundler's own name,
-`Terso_<version>_x64-setup.exe`, which is what the update manifest points at, and
-as `Terso-Setup.exe`, which is what the redirect above resolves to. The fixed
+`Tape_<version>_x64-setup.exe`, which is what the update manifest points at, and
+as `Tape-Setup.exe`, which is what the redirect above resolves to. The fixed
 name exists because a link cannot name a filename that changes every release.
 
 ### Secrets
@@ -300,7 +301,7 @@ tokens beside it.
 
 ## Licence
 
-Terso is proprietary. The source is here to be read, and the licence is not
+Tape is proprietary. The source is here to be read, and the licence is not
 an open-source one: see [LICENSE](LICENSE) for what it does and does not grant.
 
 It is built on components that are not, and two of them, FFmpeg and JASSUB,

@@ -23,7 +23,7 @@ export async function showInExplorer(path: string): Promise<void> {
   if (!(await revealFile(path))) notify('That file is no longer there');
 }
 
-/** Ask before taking songs out of Terso. */
+/** Ask before taking songs out of Tape. */
 export const askToForget = (songs: readonly Song[], name?: string): void =>
   showDialog({
     kind: 'forget',
@@ -116,7 +116,7 @@ export function SongMenu({
         </ContextMenuItem>
       )}
       <ContextMenuItem icon="close" onSelect={() => askToForget(songs, name)}>
-        Remove from Terso
+        Remove from Tape
       </ContextMenuItem>
     </ContextMenuContent>
   );

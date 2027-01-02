@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component {
                 border: `1px solid ${ink.line}`,
               }}
             >
-              Close Terso
+              Close Tape
             </button>
           )}
         </div>

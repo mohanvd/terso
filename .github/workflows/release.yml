@@ -96,9 +96,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ inputs.tag || github.ref_name }}
-          releaseName: 'Terso ${{ inputs.tag || github.ref_name }}'
+          releaseName: 'Tape ${{ inputs.tag || github.ref_name }}'
           releaseBody: |
-            Download `Terso-Setup.exe` below and run it.
+            Download `Tape-Setup.exe` below and run it.
 
             Existing installations update themselves; there is nothing to do.
           # Drafted rather than published: the updater endpoint resolves to the
@@ -131,7 +131,7 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          installer=$(basename src-tauri/target/release/bundle/nsis/Terso_*_x64-setup.exe)
+          installer=$(basename src-tauri/target/release/bundle/nsis/Tape_*_x64-setup.exe)
           export URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$installer"
           mkdir -p manifest
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -162,8 +162,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          original=$(ls src-tauri/target/release/bundle/nsis/Terso_*_x64-setup.exe)
-          cp "$original" "Terso-Setup.exe"
-          gh release upload "${{ inputs.tag || github.ref_name }}" "Terso-Setup.exe" \
-            --repo "$GITHUB_REPOSITORY" --clobber
-          echo "uploaded Terso-Setup.exe, a copy of $(basename "$original")"
+          original=$(ls src-tauri/target/release/bundle/nsis/Tape_*_x64-setup.exe)
+          # The second is the name it had as Terso, for the links already given out.
+          for name in Tape-Setup.exe Terso-Setup.exe; do
+            cp "$original" "$name"
+            gh release upload "${{ inputs.tag || github.ref_name }}" "$name" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+            echo "uploaded $name, a copy of $(basename "$original")"
+          done

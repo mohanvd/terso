@@ -9,7 +9,7 @@ import { create } from 'zustand';
  * player, the library and every menu at once, including the parts rendered
  * into portals that a React context would not reach.
  *
- * Bone and Midnight are the tokens as they ship, so choosing them writes
+ * Tape blue and Midnight are the tokens as they ship, so choosing them writes
  * nothing. The rest are authored in OKLCH, where a hue rotation keeps
  * lightness and chroma constant, so every accent reads with the same weight.
  */
@@ -18,15 +18,15 @@ export interface AccentOption {
   id: string;
   label: string;
   /** Hue and chroma in OKLCH; the lightness is fixed across the set. Absent
-      for Bone, which is the accent the tokens already carry. */
+      for the brand's own, which is the accent the tokens already carry. */
   tint?: { hue: number; chroma: number };
 }
 
 export const ACCENTS: readonly AccentOption[] = [
-  /* Terso's own, and first because it is the default. See brand/README.md. */
-  { id: 'bone', label: 'Bone' },
+  /* Tape's own, and first because it is the default. See brand/README.md. */
+  { id: 'tape', label: 'Tape blue' },
   { id: 'ember', label: 'Ember', tint: { hue: 45, chroma: 0.17 } },
-  { id: 'blue', label: 'Blue', tint: { hue: 250, chroma: 0.17 } },
+  { id: 'chalk', label: 'Bone', tint: { hue: 95, chroma: 0.02 } },
   { id: 'violet', label: 'Violet', tint: { hue: 292, chroma: 0.17 } },
   { id: 'magenta', label: 'Magenta', tint: { hue: 340, chroma: 0.17 } },
   { id: 'amber', label: 'Amber', tint: { hue: 75, chroma: 0.16 } },
@@ -109,7 +109,7 @@ export interface AppearanceState {
 const STORAGE_KEY = 'cadence-appearance';
 
 const DEFAULTS = {
-  accentId: 'bone',
+  accentId: 'tape',
   themeId: 'midnight',
   densityId: 'comfortable' as DensityId,
   liveColour: true,
@@ -231,5 +231,5 @@ export function initAppearance(): void {
 
 /** Swatch colour for the picker, so the UI never rebuilds the OKLCH string. */
 export function accentSwatch({ tint }: AccentOption): string {
-  return tint ? `oklch(0.72 ${tint.chroma} ${tint.hue})` : 'var(--cd-bone)';
+  return tint ? `oklch(0.72 ${tint.chroma} ${tint.hue})` : 'var(--cd-tape)';
 }

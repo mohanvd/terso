@@ -10,15 +10,16 @@
  *
  *   tokens   brand/tokens/tokens.css   ->  app/src/styles/brand-tokens.css
  *                                          brand/tokens/tokens.json
- *   icons    brand/logo/terso-icon*  ->  src-tauri/icons/*, icon.ico
+ *   icons    brand/logo/tape-icon*  ->  src-tauri/icons/*, icon.ico
  *                                          src-tauri/gen/android/.../mipmap-*
  *                                          src-tauri/installer/*.bmp
  *                                          app/public/favicon.svg
  *   social   brand/social/*.svg        ->  brand/social/*.png
  *
- * Nothing is written into `site/`. The website still wears the older brand,
- * ember, the gradient and the larger type scale, and these tokens would break
- * it, so it keeps the copies it has until it is redone.
+ *   website  brand/logo, brand/social  ->  site/public/*
+ *
+ * The site is deployed from its own folder and cannot read this one, so it is
+ * given its pictures here. Its colours are written in its own stylesheet.
  *
  * Everything it writes is committed. Run it after changing anything under
  * `brand/`, and commit what changed; a copy that differs from its master is a
@@ -132,17 +133,28 @@ write(at('app', 'src', 'styles', 'brand-tokens.css'), generated + tokens);
   );
 }
 
+/* ── The mark ──
+   Its two cuts as path data, for the component that draws it in place. */
+{
+  const path = (name) => read(brand('logo', name)).match(/ d="([^"]+)"/)[1];
+  write(
+    at('app', 'src', 'components', 'ui', 'mark-paths.ts'),
+    '/* Generated from brand/logo by `npm run brand`. This file is overwritten. */\n\n' +
+      `export const MARK = {\n  full: '${path('tape-mark-mono.svg')}',\n  small: '${path('tape-mark-small-mono.svg')}',\n} as const;\n`,
+  );
+}
+
 /* ── Icons ── */
 
-const icon = read(brand('logo', 'terso-icon.svg'));
-const iconSmall = read(brand('logo', 'terso-icon-small.svg'));
+const icon = read(brand('logo', 'tape-icon.svg'));
+const iconSmall = read(brand('logo', 'tape-icon-small.svg'));
 
 /* The bulk of the set is Tauri's own generator, which knows the sizes every
    platform asks for. It is run into a scratch directory, and only the files
    this repository already carries are copied back, so a new Tauri that
    generates more does not quietly add a directory nobody asked for. */
 {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'terso-icons-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'tape-icons-'));
   const source = path.join(scratch, 'icon.png');
   fs.writeFileSync(source, png(icon, 1024));
   execFileSync(process.execPath, [at('node_modules', '@tauri-apps', 'cli', 'tauri.js'), 'icon', source, '-o', scratch], {
@@ -176,8 +188,8 @@ const iconSmall = read(brand('logo', 'terso-icon-small.svg'));
 }
 
 /* The .ico, written here rather than taken from the generator, because the
-   generator draws every size from one picture. At 32px and under the five-bar
-   mark closes up, so those sizes are drawn from the three-bar cut instead.
+   generator draws every size from one picture. At 32px and under the holes in
+   the mark close up, so those sizes are drawn from the small cut instead.
    Windows picks the entry nearest the size it needs: 16 in a list view, 20 and
    24 in the title bar and taskbar at higher scales, 32 and 48 on the desktop,
    256 for a large tile. */
@@ -205,7 +217,7 @@ const iconSmall = read(brand('logo', 'terso-icon-small.svg'));
 
 /* The installer's bitmaps. The wizard is skipped (see installer.nsi), but the
    uninstaller still shows its two, and a stock Tauri image there is the one
-   place left where Terso would look like somebody else's program. NSIS
+   place left where Tape would look like somebody else's program. NSIS
    wants 24-bit BMP and nothing else. */
 function bmp({ width, height, data }) {
   const row = Math.ceil((width * 3) / 4) * 4;
@@ -236,11 +248,8 @@ function bmp({ width, height, data }) {
 {
   /* The mark is lifted out of the icon file rather than redrawn, so the
      bitmaps cannot disagree with it. */
-  const rects = icon
-    .match(/<rect x=[^>]*\/>/g)
-    .join('')
-    .replaceAll('#0E0F11', '#F0EFEA');
-  const markAt = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 1024})">${rects}</g>`;
+  const cassette = icon.match(/<path [^>]*\/>/)[0].replace('#0E0F11', '#4C93FF');
+  const markAt = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 1024})">${cassette}</g>`;
   const svg = (w, h, body) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
     `<rect width="${w}" height="${h}" fill="#0E0F11"/>${body}</svg>`;
@@ -250,7 +259,7 @@ function bmp({ width, height, data }) {
 
   /* The name, for the window an install is watched in (window.nsh): one for
      each scale Windows offers, since a bitmap it has to stretch is a blur. */
-  const lockup = read(brand('logo', 'terso-lockup-dark.svg'));
+  const lockup = read(brand('logo', 'tape-lockup-dark.svg'));
   const [width, height] = lockup.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
   const ground = svg(width, height, lockup.replace(/^[^]*?<\/title>|<\/svg>\s*$/g, ''));
   for (const scale of [100, 125, 150, 175, 200, 250, 300]) {
@@ -259,8 +268,15 @@ function bmp({ width, height, data }) {
 }
 
 /* The favicon. SVG, so one file is sharp at every size and every density; the
-   three-bar cut, because a tab is sixteen pixels. */
+   small cut, because a tab is sixteen pixels. */
 write(at('app', 'public', 'favicon.svg'), iconSmall);
+
+/* ── The website ── */
+
+write(at('site', 'public', 'favicon.svg'), iconSmall);
+write(at('site', 'public', 'tape.svg'), icon);
+write(at('site', 'public', 'apple-touch-icon.png'), png(icon.replace(/ rx="[^"]+"/, ''), 180));
+write(at('site', 'public', 'og-image.png'), png(read(brand('social', 'og-image.svg')), 1200));
 
 /* ── Social ── */
 
@@ -269,7 +285,7 @@ write(brand('social', 'github-social.png'), png(read(brand('social', 'github-soc
 // Twice the width GitHub draws it at, so it is sharp on a high-density screen.
 write(brand('social', 'readme-banner.png'), png(read(brand('social', 'readme-banner.svg')), 2560));
 // A preview of the mark for the brand guide.
-write(brand('logo', 'terso-icon.png'), png(icon, 512));
+write(brand('logo', 'tape-icon.png'), png(icon, 512));
 
 console.log(written.map((file) => `  ${file}`).join('\n'));
 console.log(`\n${written.length} files written.`);

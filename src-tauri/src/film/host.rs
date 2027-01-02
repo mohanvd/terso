@@ -1,6 +1,6 @@
 //! The window a film is drawn in.
 //!
-//! Terso's window holds two things, one over the other: this, at the bottom,
+//! Tape's window holds two things, one over the other: this, at the bottom,
 //! which belongs to libmpv, and the web page above it, which is see-through
 //! where the picture goes. Windows puts the two together on the graphics card,
 //! so the page never touches a frame of the film.
@@ -95,7 +95,7 @@ impl Host {
         }
     }
 
-    /// Terso's own window.
+    /// Tape's own window.
     pub fn parent(&self) -> isize {
         self.parent
     }
