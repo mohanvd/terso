@@ -119,6 +119,36 @@ jobs:
           updaterJsonPreferNsis: true
           args: ${{ matrix.args }}
 
+      # The release is a draft while it is built, and a draft has no download
+      # addresses yet, so the action points the manifest at GitHub's API. That
+      # allows an address sixty requests an hour, shared by everyone behind it,
+      # and past that the update fails. The address the file will have once the
+      # release is published is known already, so the manifest is given that.
+      - name: Point the update manifest at the download itself
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          installer=$(basename src-tauri/target/release/bundle/nsis/Terso_*_x64-setup.exe)
+          export URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$installer"
+          mkdir -p manifest
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern latest.json --dir manifest --clobber
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync("manifest/latest.json", "utf8"));
+            const platforms = Object.values(manifest.platforms ?? {});
+            if (!platforms.length || platforms.some(({ signature }) => !signature)) {
+              throw new Error("latest.json has no signed installer in it");
+            }
+            for (const platform of platforms) platform.url = process.env.URL;
+            fs.writeFileSync("manifest/latest.json", JSON.stringify(manifest, null, 2));
+          '
+          gh release upload "$TAG" manifest/latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          echo "latest.json points at $URL"
+
       # The bundler's filename carries the version, so nothing can link to it
       # without being rewritten every release. The site links to a fixed name
       # instead, and this is what puts that name on the release.
