@@ -8,6 +8,10 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The uninstaller has Tape's icon, not the installer tool's own.
+
 ## [0.14.0] - 2027-01-02
 
 ### Changed
