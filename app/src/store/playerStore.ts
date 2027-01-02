@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { createEngine, type EngineOptions } from '@/engine/createEngine';
 import { decodes, markUndecodable } from '@/engine/decoding';
 import { MAX_BOOST } from '@/engine/audioChain';
-import { fileIsThere } from '@/desktop';
+import { filesWhere, type Where } from '@/desktop';
 import type {
   BackendKind,
   Bars,
@@ -68,6 +68,8 @@ interface PlayerStore extends PlayerSnapshot {
   tracks: MediaTrack[];
   selectedAudioId: string | null;
   error: string | null;
+  /** Why there was no file to play, when that is what went wrong. */
+  lost: Exclude<Where, 'there'> | null;
 
   openSource: (source: MediaSourceInput, container: HTMLElement) => Promise<void>;
   closeSource: () => void;
@@ -242,6 +244,7 @@ async function attempt(
     tracks: [],
     selectedAudioId: null,
     error: null,
+    lost: null,
   });
 
   let created;
@@ -251,7 +254,7 @@ async function attempt(
     if (token !== loadToken) return;
     const said = err instanceof Error ? err.message : 'Could not open this file.';
     void whyItFailed(source, said).then((reason) => {
-      if (token === loadToken) set({ loading: false, error: reason });
+      if (token === loadToken) set({ loading: false, ...reason });
     });
     return;
   }
@@ -355,7 +358,7 @@ async function attempt(
           return;
         }
         const reason = await whyItFailed(source, message);
-        if (token === loadToken) set({ error: reason, loading: false });
+        if (token === loadToken) set({ loading: false, ...reason });
       });
       return;
     }
@@ -377,7 +380,7 @@ async function attempt(
           return;
         }
         void whyItFailed(source, message).then((reason) => {
-          if (token === loadToken) set({ error: reason, loading: false });
+          if (token === loadToken) set({ loading: false, ...reason });
         });
       });
       return;
@@ -412,14 +415,14 @@ async function attempt(
           return;
         }
         void whyItFailed(source, message).then((reason) => {
-          if (token === loadToken) set({ error: reason, loading: false });
+          if (token === loadToken) set({ loading: false, ...reason });
         });
       });
       return;
     }
 
     void whyItFailed(source, message).then((reason) => {
-      if (token === loadToken) set({ error: reason, loading: false });
+      if (token === loadToken) set({ loading: false, ...reason });
     });
   });
 
@@ -473,7 +476,7 @@ async function attempt(
     if (token !== loadToken) return;
     const said = err instanceof Error ? err.message : 'Playback failed.';
     void whyItFailed(source, said).then((reason) => {
-      if (token === loadToken) set({ loading: false, error: reason });
+      if (token === loadToken) set({ loading: false, ...reason });
     });
   }
 }
@@ -490,9 +493,23 @@ async function attempt(
  * Only paths are checked. A link that will not load has its own reasons and
  * this is not one of them.
  */
-async function whyItFailed(source: MediaSourceInput, message: string): Promise<string> {
-  if (await stillOnDisk(source)) return message;
-  return 'It is not where it was. The file may have been moved, renamed, or deleted since it was last opened.';
+async function whyItFailed(
+  source: MediaSourceInput,
+  message: string,
+): Promise<Pick<PlayerStore, 'error' | 'lost'>> {
+  const where = await whereIs(source);
+  if (where === 'there') return { error: message, lost: null };
+  return { error: LOST[where], lost: where };
+}
+
+const LOST = {
+  gone: 'It is not where it was. The file may have been moved, renamed, or deleted since it was last opened.',
+  away: 'It is on a drive or a computer that is not connected. Connect it and try again.',
+} as const;
+
+async function whereIs(source: MediaSourceInput): Promise<Where> {
+  if (source.kind !== 'path') return 'there';
+  return (await filesWhere([source.path]))[0] ?? 'there';
 }
 
 /**
@@ -501,10 +518,7 @@ async function whyItFailed(source: MediaSourceInput, message: string): Promise<s
  * True for anything that is not a path, because a link has its own reasons and
  * the shell cannot look at it.
  */
-async function stillOnDisk(source: MediaSourceInput): Promise<boolean> {
-  if (source.kind !== 'path') return true;
-  return fileIsThere(source.path);
-}
+const stillOnDisk = async (source: MediaSourceInput): Promise<boolean> => (await whereIs(source)) === 'there';
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
   ...INITIAL,
@@ -517,6 +531,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   tracks: [],
   selectedAudioId: null,
   error: null,
+  lost: null,
 
   openSource: async (source, container) => {
     const token = ++loadToken;
@@ -632,7 +647,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     set({ selectedAudioId: id });
   },
 
-  clearError: () => set({ error: null }),
+  clearError: () => set({ error: null, lost: null }),
 }));
 
 /* ── Granular selector hooks ───────────────────────────────────────────────

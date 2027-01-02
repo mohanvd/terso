@@ -6,6 +6,8 @@ export interface LibraryIndex {
   folders: string[];
   /** What a folder was said to hold. Folders nobody has spoken for are absent. */
   kinds: Record<string, string>;
+  /** Files taken out by hand, which a scan leaves alone. */
+  hidden: string[];
   songs: Song[];
   videos: Video[];
 }
@@ -17,6 +19,8 @@ export interface ScanReport {
   changed: boolean;
   /** Watched folders that could not be read, an unplugged drive for one. */
   missing: string[];
+  /** Watched folders that were deleted or moved. */
+  gone: string[];
 }
 
 export interface ScanProgress {
@@ -25,7 +29,7 @@ export interface ScanProgress {
 }
 
 export const libraryIndex = (): Promise<LibraryIndex> =>
-  ask<LibraryIndex>('library_index', { folders: [], kinds: {}, songs: [], videos: [] });
+  ask<LibraryIndex>('library_index', { folders: [], kinds: {}, hidden: [], songs: [], videos: [] });
 
 /** Watch a folder. False when another watched folder already covers it. */
 export const libraryWatch = (folder: string): Promise<boolean> => call('library_watch', { folder });
@@ -33,6 +37,11 @@ export const libraryUnwatch = (folder: string): Promise<void> => call('library_u
 
 export const libraryKind = (folder: string, kind: string): Promise<void> =>
   call('library_kind', { folder, kind });
+
+/** Forget files and keep scans from finding them again. The files are not touched. */
+export const libraryForget = (paths: string[]): Promise<void> => call('library_forget', { paths });
+/** Let the next scan find everything that was taken out by hand. */
+export const libraryRestore = (): Promise<void> => call('library_restore');
 
 /** Walk the watched folders. Files that have not changed are not read again. */
 export const libraryScan = (): Promise<ScanReport> => call('library_scan');
@@ -61,6 +70,7 @@ export const musicColour = (path: string): Promise<{ hue: number; chroma: number
 export const playsAll = (): Promise<Record<string, number>> => ask('plays_all', {});
 export const playsAdd = (key: string): Promise<void> => call('plays_add', { key });
 export const playsMove = (from: string, to: string): Promise<void> => call('plays_move', { from, to });
+export const playsForget = (keys: string[]): Promise<void> => call('plays_forget', { keys });
 export const playsClear = (): Promise<void> => call('plays_clear');
 
 /**

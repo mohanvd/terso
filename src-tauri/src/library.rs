@@ -5,7 +5,7 @@
 //! looking everything over again costs about as much as listing the folders.
 //! That is what lets it happen at every start rather than when asked.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::files::{is_audio, is_video};
 use crate::media::Media;
+use crate::whereabouts::{volume, Looker, Where};
 use crate::{store, tags};
 
 /// Folders never worth walking into, whatever is in them.
@@ -180,6 +181,8 @@ struct Walk {
     /// Folders that would not open. What was known to be in them is still
     /// believed: a drive that is unplugged has not lost its music.
     shut: Vec<String>,
+    /// Watched folders that were deleted or moved. What was in them went too.
+    gone: Vec<String>,
 }
 
 impl Walk {
@@ -189,14 +192,26 @@ impl Walk {
 
     /// Iterative, because a music folder is somebody's own and a cycle in one
     /// should not be a stack overflow in here. Links are not followed.
-    fn look_in(&mut self, root: &Path) {
+    ///
+    /// `known` is the volume the folder was on when it last opened.
+    fn look_in(&mut self, root: &Path, known: Option<u32>) {
         let mut pending = vec![(root.to_path_buf(), 0usize)];
         while let Some((folder, depth)) = pending.pop() {
+            let name = || folder.to_string_lossy().into_owned();
             let Ok(entries) = std::fs::read_dir(&folder) else {
-                self.shut.push(folder.to_string_lossy().into_owned());
+                if find(&mut Looker::default(), &folder, known) != Where::Gone {
+                    self.shut.push(name());
+                } else if depth == 0 {
+                    self.gone.push(name());
+                }
                 continue;
             };
-            for entry in entries.flatten() {
+            for entry in entries {
+                let Ok(entry) = entry else {
+                    // Unplugged halfway down the list. The rest is not known.
+                    self.shut.push(name());
+                    break;
+                };
                 if self.len() >= LIMIT {
                     return;
                 }
@@ -247,9 +262,16 @@ pub struct Index {
     /// What a watched folder holds, where somebody has said. The page works
     /// out the rest from what is inside, so only answers are kept here.
     pub kinds: BTreeMap<String, String>,
+    /// Which volume each watched folder was on when it last opened.
+    pub volumes: Volumes,
+    /// Files taken out by hand, by `key`. They are still on the disk, so
+    /// without this the next scan would bring every one of them back.
+    pub hidden: BTreeSet<String>,
     pub songs: Vec<Song>,
     pub videos: Vec<Video>,
 }
+
+pub type Volumes = BTreeMap<String, u32>;
 
 /// What a scan did.
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -259,8 +281,20 @@ pub struct Report {
     pub videos: usize,
     /// False when everything was as it was, and there is nothing to redraw.
     pub changed: bool,
-    /// Watched folders that could not be opened.
+    /// Watched folders that could not be opened, on an unplugged drive say.
     pub missing: Vec<String>,
+    /// Watched folders that are no longer on a disk that is.
+    pub gone: Vec<String>,
+}
+
+/// What a walk learned besides the files.
+#[derive(Default)]
+struct Learned {
+    missing: Vec<String>,
+    gone: Vec<String>,
+    volumes: Volumes,
+    /// Hidden files that are not there to hide any more.
+    unhidden: Vec<String>,
 }
 
 pub struct Library {
@@ -309,6 +343,7 @@ impl Library {
         // The reverse: a folder that contains one already watched replaces it.
         held.folders.retain(|known| !covers(&folder, known));
         held.kinds.retain(|known, _| !covers(&folder, known));
+        held.volumes.retain(|known, _| !covers(&folder, known));
         held.folders.push(folder);
         held.folders.sort();
         self.write(&held);
@@ -320,9 +355,49 @@ impl Library {
         let mut held = self.held();
         held.folders.retain(|known| known != folder);
         held.kinds.remove(folder);
+        held.volumes.remove(folder);
+        held.hidden.retain(|hidden| !covers(folder, hidden));
         held.songs.retain(|song| !covers(folder, &song.path));
         held.videos.retain(|video| !covers(folder, &video.path));
         self.write(&held);
+    }
+
+    /// Take files out, and keep them out. The files themselves are not touched.
+    pub fn forget(&self, paths: &[String]) {
+        let keys: HashSet<String> = paths.iter().map(|path| key(path)).collect();
+        // One that was deleted has nothing left to keep out.
+        let found = find_all(paths, &self.volumes());
+        let gone: HashSet<String> = paths
+            .iter()
+            .zip(found)
+            .filter(|(_, found)| *found == Where::Gone)
+            .map(|(path, _)| key(path))
+            .collect();
+        let mut held = self.held();
+        held.songs.retain(|song| !keys.contains(&key(&song.path)));
+        held.videos
+            .retain(|video| !keys.contains(&key(&video.path)));
+        // One outside every watched folder is not going to be found again.
+        let Index {
+            folders, hidden, ..
+        } = &mut *held;
+        hidden.extend(
+            keys.into_iter()
+                .filter(|path| !gone.contains(path))
+                .filter(|path| folders.iter().any(|folder| covers(folder, path))),
+        );
+        self.write(&held);
+    }
+
+    /// Stop keeping anything out.
+    pub fn restore(&self) {
+        let mut held = self.held();
+        held.hidden.clear();
+        self.write(&held);
+    }
+
+    pub fn volumes(&self) -> Volumes {
+        self.held().volumes.clone()
     }
 
     /// Say what a watched folder holds.
@@ -361,7 +436,9 @@ impl Library {
                     added: first_added(added, song.added),
                     ..song.clone()
                 };
-            } else if held.folders.iter().any(|folder| covers(folder, &song.path)) {
+            } else if held.folders.iter().any(|folder| covers(folder, &song.path))
+                && !held.hidden.contains(&key(&song.path))
+            {
                 places.insert(song.path.clone(), held.songs.len());
                 held.songs.push(song.clone());
             }
@@ -396,15 +473,50 @@ impl Library {
         // Off the runtime, because a disk that has spun down can take seconds
         // to answer the first question.
         let folders = before.folders.clone();
-        let walk = tauri::async_runtime::spawn_blocking(move || {
+        let known = before.volumes.clone();
+        let (mut walk, volumes) = tauri::async_runtime::spawn_blocking(move || {
             let mut walk = Walk::default();
+            let mut volumes = Volumes::new();
             for folder in &folders {
-                walk.look_in(Path::new(folder));
+                let known = known.get(folder).copied();
+                walk.look_in(Path::new(folder), known);
+                let closed = walk.shut.contains(folder) || walk.gone.contains(folder);
+                let now = if closed {
+                    known
+                } else {
+                    volume(Path::new(folder))
+                };
+                volumes.extend(now.map(|now| (folder.clone(), now)));
             }
-            walk
+            (walk, volumes)
         })
         .await
         .map_err(|err| err.to_string())?;
+
+        // What was taken out by hand is not read, however often it is found.
+        let mut met = HashSet::new();
+        if !before.hidden.is_empty() {
+            let mut wanted = |found: &Found| {
+                let key = key(&found.path.to_string_lossy());
+                let hidden = before.hidden.contains(&key);
+                if hidden {
+                    met.insert(key);
+                }
+                !hidden
+            };
+            walk.songs.retain(&mut wanted);
+            walk.videos.retain(&mut wanted);
+        }
+        let unhidden = before
+            .hidden
+            .iter()
+            .filter(|path| !met.contains(*path))
+            .filter(|path| {
+                let mut closed = walk.shut.iter().chain(&walk.gone);
+                !closed.any(|folder| covers(folder, path))
+            })
+            .cloned()
+            .collect();
 
         let known_songs: HashMap<&str, &Song> =
             before.songs.iter().map(|s| (s.path.as_str(), s)).collect();
@@ -493,15 +605,27 @@ impl Library {
             .filter(|folder| walk.shut.contains(folder))
             .cloned()
             .collect();
-        Ok(self.settle(songs, videos, missing))
+        Ok(self.settle(
+            songs,
+            videos,
+            Learned {
+                missing,
+                gone: walk.gone,
+                volumes,
+                unhidden,
+            },
+        ))
     }
 
     /// Keep what a scan found, allowing for what happened while it ran.
-    fn settle(&self, mut songs: Vec<Song>, mut videos: Vec<Video>, missing: Vec<String>) -> Report {
+    fn settle(&self, mut songs: Vec<Song>, mut videos: Vec<Video>, learned: Learned) -> Report {
         let mut held = self.held();
 
-        // A folder may have been let go since the scan began.
-        let watched = |path: &str| held.folders.iter().any(|folder| covers(folder, path));
+        // A folder may have been let go since the scan began, or a file.
+        let watched = |path: &str| {
+            held.folders.iter().any(|folder| covers(folder, path))
+                && !held.hidden.contains(&key(path))
+        };
         songs.retain(|song| watched(&song.path));
         videos.retain(|video| watched(&video.path));
 
@@ -527,11 +651,19 @@ impl Library {
             songs: songs.len(),
             videos: videos.len(),
             changed,
-            missing,
+            missing: learned.missing,
+            gone: learned.gone,
         };
-        if changed {
+        let mut volumes = learned.volumes;
+        volumes.retain(|folder, _| held.folders.contains(folder));
+        let noted = held.volumes != volumes || !learned.unhidden.is_empty();
+        if changed || noted {
             held.songs = songs;
             held.videos = videos;
+            held.volumes = volumes;
+            for path in &learned.unhidden {
+                held.hidden.remove(path);
+            }
             self.write(&held);
         }
         report
@@ -619,13 +751,43 @@ pub async fn read_one(media: Option<&Media>, path: &str) -> Option<Song> {
 /// Without regard to case, because Windows paths are. The separator is part of
 /// the question, so that `D:\Music` does not contain `D:\Music Videos`.
 pub fn covers(folder: &str, path: &str) -> bool {
-    let plain = |text: &str| text.to_lowercase().replace('/', "\\");
-    let folder = plain(folder);
+    let folder = key(folder);
     let folder = folder.trim_end_matches('\\');
-    match plain(path).strip_prefix(folder) {
+    match key(path).strip_prefix(folder) {
         Some(rest) => rest.is_empty() || rest.starts_with('\\'),
         None => false,
     }
+}
+
+/// A path as Windows compares them. The page has the same rule, in `pathKey`.
+fn key(path: &str) -> String {
+    path.to_lowercase().replace('/', "\\")
+}
+
+/// Where something in a watched folder is, given the volume it was on.
+///
+/// Another stick under the same letter does not have the folder either, and
+/// that says nothing about the one that does.
+fn find(looker: &mut Looker, path: &Path, known: Option<u32>) -> Where {
+    match looker.find(path) {
+        Where::Gone if known.is_some() && volume(path) != known => Where::Away,
+        found => found,
+    }
+}
+
+/// Where each of these is, in the order asked.
+pub fn find_all(paths: &[String], volumes: &Volumes) -> Vec<Where> {
+    let mut looker = Looker::default();
+    paths
+        .iter()
+        .map(|path| {
+            let known = volumes
+                .iter()
+                .find(|(folder, _)| covers(folder, path))
+                .map(|(_, serial)| *serial);
+            find(&mut looker, Path::new(path), known)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -690,23 +852,131 @@ mod tests {
         assert_eq!(Library::open(&scratch.0).snapshot().songs.len(), 1);
     }
 
+    /// Move everything the library knows to another path, as if it had been
+    /// found there.
+    fn relocate(library: &Library, from: &str, to: &str) {
+        let mut held = library.held();
+        let moved = |path: &str| path.replacen(from, to, 1);
+        held.folders = held.folders.iter().map(|path| moved(path)).collect();
+        held.volumes.clear();
+        for song in &mut held.songs {
+            song.path = moved(&song.path);
+        }
+    }
+
     /// The one that used to lose a library: the drive was unplugged, the scan
     /// found nothing on it, and nothing is what it remembered.
     #[test]
     fn an_unplugged_drive_has_not_lost_its_music() {
+        let Some(root) = crate::whereabouts::tests::unplugged() else {
+            return;
+        };
+        let scratch = Scratch::new();
+        let (library, music) = watching(&scratch);
+        scan(&library);
+        let away = format!("{root}Music");
+        relocate(&library, &music.to_string_lossy(), &away);
+
+        let report = scan(&library);
+        assert_eq!((report.songs, report.changed), (2, false));
+        assert_eq!(
+            (report.missing, report.gone),
+            (vec![away.clone()], Vec::new())
+        );
+
+        // And what is on it can still be taken out by hand.
+        let song = library.snapshot().songs[0].path.clone();
+        library.forget(std::slice::from_ref(&song));
+        assert_eq!(scan(&library).songs, 1);
+        assert!(library.snapshot().hidden.contains(&key(&song)));
+    }
+
+    /// The other one: a deleted folder was taken for an unplugged drive, and
+    /// everything in it stayed in the library for good.
+    #[test]
+    fn a_deleted_folder_takes_its_music_with_it() {
         let scratch = Scratch::new();
         let (library, music) = watching(&scratch);
         scan(&library);
 
-        let away = scratch.0.join("Away");
-        std::fs::rename(&music, &away).unwrap();
+        let elsewhere = scratch.0.join("Elsewhere");
+        std::fs::rename(&music, &elsewhere).unwrap();
         let report = scan(&library);
-        assert_eq!((report.songs, report.changed), (2, false));
-        assert_eq!(report.missing.len(), 1);
+        assert_eq!((report.songs, report.changed), (0, true));
+        assert_eq!((report.missing.len(), report.gone.len()), (0, 1));
+        // Still watched, until somebody says otherwise.
+        assert_eq!(library.snapshot().folders.len(), 1);
 
-        std::fs::rename(&away, &music).unwrap();
+        std::fs::rename(&elsewhere, &music).unwrap();
         let report = scan(&library);
-        assert_eq!((report.songs, report.missing.len()), (2, 0));
+        assert_eq!((report.songs, report.gone.len()), (2, 0));
+
+        std::fs::remove_dir_all(music.join("Album")).unwrap();
+        assert_eq!(scan(&library).songs, 1);
+    }
+
+    /// Another stick in the same port has the same letter and none of the music.
+    #[cfg(windows)]
+    #[test]
+    fn another_drive_under_the_same_letter_is_not_a_deletion() {
+        let scratch = Scratch::new();
+        let (library, music) = watching(&scratch);
+        scan(&library);
+        let folder = music.to_string_lossy().into_owned();
+        let song = library.snapshot().songs[0].path.clone();
+        std::fs::remove_dir_all(&music).unwrap();
+
+        *library.held().volumes.get_mut(&folder).unwrap() ^= 1;
+        let report = scan(&library);
+        assert_eq!((report.songs, report.missing.len()), (2, 1));
+        let paths = [song];
+        assert_eq!(find_all(&paths, &library.volumes()), [Where::Away]);
+
+        *library.held().volumes.get_mut(&folder).unwrap() ^= 1;
+        assert_eq!(find_all(&paths, &library.volumes()), [Where::Gone]);
+        assert_eq!(scan(&library).songs, 0);
+    }
+
+    #[test]
+    fn what_was_taken_out_stays_out_and_stays_on_the_disk() {
+        let scratch = Scratch::new();
+        let (library, music) = watching(&scratch);
+        scan(&library);
+        let file = music.join("two.WAV");
+        // However the path happens to be written.
+        library.forget(&[file.to_string_lossy().to_uppercase().replace('\\', "/")]);
+        assert_eq!(library.snapshot().songs.len(), 1);
+        assert!(file.is_file());
+        assert!(!scan(&library).changed);
+
+        // The same after the program is opened again.
+        let library = Library::open(&scratch.0);
+        assert_eq!(scan(&library).songs, 1);
+        library.restore();
+        assert_eq!(scan(&library).songs, 2);
+
+        // One that is already gone is only forgotten.
+        library.forget(&[music.join("never.flac").to_string_lossy().into_owned()]);
+        assert!(library.snapshot().hidden.is_empty());
+
+        // A file deleted after it was taken out may come back as a new one.
+        library.forget(&[file.to_string_lossy().into_owned()]);
+        std::fs::remove_file(&file).unwrap();
+        scan(&library);
+        assert!(library.snapshot().hidden.is_empty());
+        std::fs::write(&file, wav()).unwrap();
+        assert_eq!(scan(&library).songs, 2);
+    }
+
+    #[test]
+    fn a_file_taken_out_during_a_scan_stays_out() {
+        let scratch = Scratch::new();
+        let (library, _) = watching(&scratch);
+        scan(&library);
+        let found = library.snapshot();
+        library.forget(&[found.songs[0].path.clone()]);
+        let report = library.settle(found.songs, found.videos, Learned::default());
+        assert_eq!(report.songs, 1);
     }
 
     #[test]
@@ -757,7 +1027,7 @@ mod tests {
         scan(&library);
         let found = library.snapshot();
         library.unwatch(&found.folders[0]);
-        let report = library.settle(found.songs, found.videos, Vec::new());
+        let report = library.settle(found.songs, found.videos, Learned::default());
         assert_eq!(report.songs, 0);
     }
 

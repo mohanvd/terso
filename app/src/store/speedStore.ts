@@ -2,11 +2,19 @@ import { create } from 'zustand';
 import { usePlayerStore } from './playerStore';
 import { readSaved, save } from './storage';
 
+/* Kept under the name it had when music shared it. What was saved there was
+   nearly always chosen for something being watched, so it stays with that. */
 const USUAL = 'cadence-speed';
+const MUSIC = 'cadence-music-speed';
 const COURSES = 'cadence-course-speeds';
 
 const isSpeed = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+function savedSpeed(key: string): number {
+  const saved = readSaved(key);
+  return isSpeed(saved) ? saved : 1;
+}
 
 function savedCourses(): Record<string, number> {
   const saved = readSaved(COURSES);
@@ -14,50 +22,71 @@ function savedCourses(): Record<string, number> {
   return Object.fromEntries(Object.entries(saved).filter(([, speed]) => isSpeed(speed)));
 }
 
+/** What is playing, as far as its speed goes. */
+export type Pace = { kind: 'music' } | { kind: 'video'; course: string | null };
+
 interface SpeedState {
-  /** The speed of everything that is not in a course. */
+  /** The speed of every video that is not in a course. */
   usual: number;
+  /** The speed of music. */
+  music: number;
   /** The speed of each course that was given one of its own. */
   courses: Record<string, number>;
-  /** The course that is open. */
-  course: string | null;
+  playing: Pace;
 }
 
 /**
  * How fast things play, kept from one launch to the next.
  *
- * A course keeps its own speed, because it belongs to a lecturer and not to the
- * viewer: twice normal for one is no reason to hear a film that way after.
+ * Music and video each have their own: an hour's lecture at twice the speed is
+ * no reason to hear a song that way after. A course keeps one as well, because
+ * it belongs to a lecturer and not to the viewer.
  */
-export const useSpeedStore = create<SpeedState>(() => {
-  const usual = readSaved(USUAL);
-  return { usual: isSpeed(usual) ? usual : 1, courses: savedCourses(), course: null };
-});
+export const useSpeedStore = create<SpeedState>(() => ({
+  usual: savedSpeed(USUAL),
+  music: savedSpeed(MUSIC),
+  courses: savedCourses(),
+  playing: { kind: 'video', course: null },
+}));
 
-/** The speed something will play at, by the course it is in. */
+const videoSpeed = ({ courses, usual }: SpeedState, course: string | null): number =>
+  (course ? courses[course] : undefined) ?? usual;
+
+const speedNow = (state: SpeedState): number =>
+  state.playing.kind === 'music' ? state.music : videoSpeed(state, state.playing.course);
+
+/** The speed a video will play at, by the course it is in. */
 export const useSpeedIn = (course: string | null): number =>
-  useSpeedStore((state) => (course ? state.courses[course] : undefined) ?? state.usual);
+  useSpeedStore((state) => videoSpeed(state, course));
 
-/** Go into a course, or out of one, and play at the speed that belongs there. */
-export function enterCourse(course: string | null): void {
-  useSpeedStore.setState({ course });
-  const { courses, usual } = useSpeedStore.getState();
-  usePlayerStore.getState().setRate((course ? courses[course] : undefined) ?? usual);
+/**
+ * Go on to something else, and play it at the speed that belongs to it.
+ *
+ * Before it is opened: every engine is given the player's speed as it starts.
+ */
+export function enterPace(playing: Pace): void {
+  useSpeedStore.setState({ playing });
+  usePlayerStore.getState().setRate(speedNow(useSpeedStore.getState()));
 }
 
 /** Start at the saved speed, and keep every change to it. */
 export function followSpeed(): () => void {
-  usePlayerStore.getState().setRate(useSpeedStore.getState().usual);
+  usePlayerStore.getState().setRate(speedNow(useSpeedStore.getState()));
   return usePlayerStore.subscribe(({ rate }, before) => {
-    if (rate === before.rate) return;
-    const { course, courses, usual } = useSpeedStore.getState();
-    if (!course) {
+    const state = useSpeedStore.getState();
+    // Changed by going on to something else, and not by anybody.
+    if (rate === before.rate || rate === speedNow(state)) return;
+    const { playing } = state;
+    if (playing.kind === 'music') {
+      useSpeedStore.setState({ music: rate });
+      save(MUSIC, rate);
+    } else if (playing.course) {
+      const courses = { ...state.courses, [playing.course]: rate };
+      useSpeedStore.setState({ courses });
+      save(COURSES, courses);
+    } else {
       useSpeedStore.setState({ usual: rate });
       save(USUAL, rate);
-    } else if (rate !== (courses[course] ?? usual)) {
-      const next = { ...courses, [course]: rate };
-      useSpeedStore.setState({ courses: next });
-      save(COURSES, next);
     }
   });
 }

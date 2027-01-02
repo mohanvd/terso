@@ -18,13 +18,12 @@ import { useWindowHabits } from '@/features/useWindowHabits';
 import { Library } from '@/screens/Library';
 import SettingsScreen from '@/screens/Settings';
 import { cn } from '@/lib/utils';
-import { followLibrary } from '@/store/libraryStore';
 import { useNotices } from '@/store/noticeStore';
 import { usePlaysStore } from '@/store/playsStore';
-import { usePlaylistStore } from '@/store/playlistStore';
 import { isMusic, useSession } from '@/store/sessionStore';
 import { useUpdates } from '@/store/updateStore';
 import { useView, useViewStore } from '@/store/viewStore';
+import { followDisk } from '@/store/whereStore';
 
 export default function App() {
   const { page, player, settings } = useView();
@@ -47,9 +46,8 @@ export default function App() {
 
   React.useEffect(() => {
     void useUpdates.getState().check();
-    void usePlaylistStore.getState().load();
     void usePlaysStore.getState().load();
-    return followLibrary();
+    return followDisk();
   }, []);
 
   React.useEffect(() => {

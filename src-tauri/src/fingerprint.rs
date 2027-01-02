@@ -4,10 +4,12 @@
 //! right until the file is somewhere else, so a fingerprint is kept beside it.
 
 use std::fs::File;
-use std::io::{self, ErrorKind, Read, Seek, SeekFrom};
-use std::path::{Component, Path, PathBuf};
+use std::io::{self, Read, Seek, SeekFrom};
+use std::path::Path;
 
 use sha2::{Digest, Sha256};
+
+use crate::whereabouts::{Looker, Where};
 
 /// How much is read from each end of a file.
 const END: u64 = 64 * 1024;
@@ -50,22 +52,11 @@ pub fn fingerprint(path: &Path) -> io::Result<String> {
 /// server that is asleep still have their files, so the answer is yes only when
 /// the drive is there and says it has no such file.
 pub fn is_gone(path: &Path) -> bool {
-    match std::fs::metadata(path) {
-        Ok(found) => !found.is_file(),
-        Err(err) if err.kind() == ErrorKind::NotFound => {
-            root_of(path).is_some_and(|root| std::fs::read_dir(root).is_ok())
-        }
-        Err(_) => false,
+    match Looker::default().find(path) {
+        Where::There => !path.is_file(),
+        Where::Gone => true,
+        Where::Away => false,
     }
-}
-
-/// The top of the drive or the share a path is on.
-fn root_of(path: &Path) -> Option<PathBuf> {
-    let root: PathBuf = path
-        .components()
-        .take_while(|part| matches!(part, Component::Prefix(_) | Component::RootDir))
-        .collect();
-    (!root.as_os_str().is_empty()).then_some(root)
 }
 
 /// A file's fingerprint, or nothing when it could not be read.
@@ -89,6 +80,7 @@ pub async fn file_is_gone(path: String) -> bool {
 mod tests {
     use super::*;
     use crate::store::tests::Scratch;
+    use std::path::PathBuf;
 
     fn film(folder: &Path, name: &str, middle: u8) -> PathBuf {
         let mut bytes = vec![1; 300_000];

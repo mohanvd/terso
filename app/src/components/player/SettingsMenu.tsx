@@ -15,13 +15,15 @@ import {
 } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
 import { openSite } from '@/desktop';
+import { formatSpeed } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useViewStore } from '@/store/viewStore';
 import type { PlayerFeatures } from '@/features/usePlayerFeatures';
 import type { MusicModeApi } from '@/features/playback/useMusicMode';
 import type { VideoFitApi } from '@/features/playback/useVideoFit';
-import { useAudioProcessing, usePlayerActions } from '@/store/playerStore';
+import { useAudioProcessing, usePlaybackRate, usePlayerActions } from '@/store/playerStore';
 import { BookmarkList } from './BookmarkList';
+import { SpeedChoices } from './SpeedMenu';
 import {
   ACCENTS,
   DENSITIES,
@@ -30,7 +32,7 @@ import {
   useAppearanceStore,
 } from '@/store/appearanceStore';
 
-type Panel = 'root' | 'bookmarks' | 'video' | 'audio' | 'boost' | 'timer' | 'zoom' | 'appearance';
+type Panel = 'root' | 'speed' | 'bookmarks' | 'video' | 'audio' | 'boost' | 'timer' | 'zoom' | 'appearance';
 
 /**
  * The settings popover.
@@ -75,6 +77,7 @@ export function SettingsMenu({
   const [panel, setPanel] = React.useState<Panel>('root');
   const { canProcessAudio, boost } = useAudioProcessing();
   const { setBoost } = usePlayerActions();
+  const rate = usePlaybackRate();
 
   // Always reopen at the top level; resuming in a nested panel is disorienting.
   React.useEffect(() => {
@@ -112,6 +115,12 @@ export function SettingsMenu({
                 trailing={<span>{features.bookmarks.bookmarks.length || ''}</span>}
               >
                 Bookmarks
+              </MenuItem>
+            )}
+            {/* A film has its speed on the bar. Music keeps one of its own. */}
+            {music && (
+              <MenuItem onSelect={() => setPanel('speed')} trailing={<span>{formatSpeed(rate)}</span>}>
+                Speed
               </MenuItem>
             )}
             {!music && (
@@ -229,6 +238,12 @@ export function SettingsMenu({
         {panel === 'bookmarks' && (
           <PanelFrame title="Bookmarks" onBack={() => setPanel('root')}>
             <BookmarkList features={features} />
+          </PanelFrame>
+        )}
+
+        {panel === 'speed' && (
+          <PanelFrame title="Speed of music" onBack={() => setPanel('root')}>
+            <SpeedChoices />
           </PanelFrame>
         )}
 

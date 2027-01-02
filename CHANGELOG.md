@@ -8,6 +8,40 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.0] - 2027-01-02
+
+### Added
+
+- **Remove from Terso.** Right click a film, a song, an album, an artist, a series
+  or a course to take it out of the library, the history, the queue and every
+  playlist at once. The file is never touched. Settings, under Library, can bring
+  back what was removed.
+- A playlist lists what it names and cannot play, says why, and can drop it.
+- Speed is in the settings menu of the music bar.
+- **A single song brings its folder.** Playing a song that is alone in its album
+  lines up the other songs beside it, so next and previous go through them.
+
+### Changed
+
+- **Music and video each keep their own speed.** They shared one, so a song after a
+  lecture at 2x played at 2x. The speed already saved stays with video, and music
+  starts at normal.
+- Folders are looked at again within seconds of coming back to Terso, where it took
+  up to a minute.
+
+### Fixed
+
+- A song opened from a folder that also has videos goes on to the next song, and not
+  to a video.
+- **What is deleted from the disk leaves Terso.** A deleted folder was taken for an
+  unplugged drive, and everything in it stayed in the library for good. Deleted
+  films also stayed on Home, and deleted songs in the queue.
+- A drive or a network folder that is not connected keeps its library, places and
+  playlists, and is marked as not connected. Another drive under the same letter is
+  no longer mistaken for it.
+- Opening a file that is missing says whether it was deleted or its drive is not
+  connected, with a button to remove it.
+
 ## [0.12.0] - 2027-01-02
 
 ### Added
@@ -1093,7 +1127,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/terso/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/mohanvd/terso/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/mohanvd/terso/releases/tag/v0.13.0
 [0.12.0]: https://github.com/mohanvd/terso/releases/tag/v0.12.0
 [0.11.0]: https://github.com/mohanvd/terso/releases/tag/v0.11.0
 [0.10.2]: https://github.com/mohanvd/cadence/releases/tag/v0.10.2

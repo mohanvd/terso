@@ -23,11 +23,20 @@ export async function showInExplorer(path: string): Promise<void> {
   if (!(await revealFile(path))) notify('That file is no longer there');
 }
 
+/** Ask before taking songs out of Terso. */
+export const askToForget = (songs: readonly Song[], name?: string): void =>
+  showDialog({
+    kind: 'forget',
+    paths: pathsOf(songs),
+    name: name ?? (songs.length === 1 ? songs[0]!.title : count(songs.length, 'song')),
+  });
+
 /** The menu for one track, several, a record or a whole list. */
 export function SongMenu({
   songs,
   onPlay,
   onRemove,
+  name,
   places = true,
   children,
 }: {
@@ -35,6 +44,8 @@ export function SongMenu({
   onPlay: () => void;
   /** Take these out of the list they are in. */
   onRemove?: (() => void) | undefined;
+  /** What these are together: a record or an artist. */
+  name?: string;
   /** Offer the artist and the album. Not on the album's own page. */
   places?: boolean;
   /** Items of its own, for the thing this menu is about. */
@@ -98,14 +109,15 @@ export function SongMenu({
           Show in Explorer
         </ContextMenuItem>
       )}
+      <ContextMenuSeparator />
       {onRemove && (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem icon="playlistRemove" shortcut="Del" onSelect={onRemove}>
-            Remove from this list
-          </ContextMenuItem>
-        </>
+        <ContextMenuItem icon="playlistRemove" shortcut="Del" onSelect={onRemove}>
+          Remove from this list
+        </ContextMenuItem>
       )}
+      <ContextMenuItem icon="close" onSelect={() => askToForget(songs, name)}>
+        Remove from Terso
+      </ContextMenuItem>
     </ContextMenuContent>
   );
 }

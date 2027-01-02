@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/icons';
 import { useRows, useWidth } from '@/components/ui/scroller';
 import { count, formatLength } from '@/lib/format';
 import { progressOf, type Entry } from '@/lib/history';
-import { pathKey } from '@/lib/identity';
+import { nameOf, pathKey } from '@/lib/identity';
 import type { Album, Artist } from '@/lib/library';
 import { listOf } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,10 @@ import { titleOf, type Shelf, type Video } from '@/lib/videos';
 import { useHistoryStore } from '@/store/historyStore';
 import { useIsListPlaying, useSession } from '@/store/sessionStore';
 import { useViewStore } from '@/store/viewStore';
+import { useLibraryStore } from '@/store/libraryStore';
+import { useIsAway } from '@/store/whereStore';
 import { Artwork, Still } from './Artwork';
+import { showDialog } from './dialogs';
 import { showInExplorer, SongMenu } from './SongMenu';
 
 export type Shape = 'square' | 'wide';
@@ -265,19 +268,23 @@ function Card({
   );
 }
 
+/** What is said under something on a drive that is not connected. */
+export const AWAY = 'Not connected';
+
 export function AlbumCard({ album, under }: { album: Album; under?: React.ReactNode }) {
   const visit = useViewStore((state) => state.visit);
   const list = listOf('albums', album.id);
   const playing = useIsListPlaying(list);
   const paths = () => album.songs.map((song) => song.path);
   const cover = album.songs.find((song) => song.path === album.cover);
+  const away = useIsAway()(album.songs[0]?.path ?? null);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div className="min-w-0">
           <Card
             name={album.title}
-            under={under}
+            under={away ? AWAY : under}
             shape="square"
             picture={<Artwork path={album.cover} version={cover?.modified} width={400} className="size-full" />}
             onOpen={() => visit('albums', album.id)}
@@ -289,6 +296,7 @@ export function AlbumCard({ album, under }: { album: Album; under?: React.ReactN
       <SongMenu
         songs={album.songs}
         onPlay={() => useSession.getState().playList(paths(), 0, album.title, list)}
+        name={album.title}
         places={false}
       />
     </ContextMenu>
@@ -319,6 +327,7 @@ export function ArtistCard({ artist }: { artist: Artist }) {
       <SongMenu
         songs={artist.songs}
         onPlay={() => useSession.getState().playList(paths(), 0, artist.name, list)}
+        name={artist.name}
         places={false}
       />
     </ContextMenu>
@@ -338,11 +347,12 @@ export const useEntry = (path: string | null) =>
 export function VideoCard({ video }: { video: Video }) {
   const entry = useEntry(video.path);
   const play = () => useSession.getState().openPath(video.path);
+  const away = useIsAway()(video.path);
   return (
     <FilmMenu path={video.path} entry={entry} onPlay={play}>
       <Card
         name={titleOf(video.file)}
-        under={formatLength(video.duration)}
+        under={away ? AWAY : formatLength(video.duration)}
         shape="wide"
         progress={progressOf(entry)}
         picture={
@@ -366,16 +376,38 @@ export function ShelfCard({ shelf, section, under }: {
   under?: string;
 }) {
   const first = shelf.videos[0]!;
+  const away = useIsAway()(first.path);
+  const open = () => useViewStore.getState().visit(section, shelf.id);
   return (
-    <Card
-      name={shelf.name}
-      under={under ?? count(shelf.videos.length, section === 'series' ? 'episode' : 'lesson')}
-      shape="wide"
-      picture={
-        <Still path={first.path} version={first.modified} at={stillAt(first.duration)} className="size-full" />
-      }
-      onOpen={() => useViewStore.getState().visit(section, shelf.id)}
-    />
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div className="min-w-0">
+          <Card
+            name={shelf.name}
+            under={away ? AWAY : (under ?? count(shelf.videos.length, section === 'series' ? 'episode' : 'lesson'))}
+            shape="wide"
+            picture={
+              <Still path={first.path} version={first.modified} at={stillAt(first.duration)} className="size-full" />
+            }
+            onOpen={open}
+          />
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem icon={section === 'series' ? 'series' : 'course'} onSelect={open}>
+          Open
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          icon="close"
+          onSelect={() =>
+            showDialog({ kind: 'forget', paths: shelf.videos.map((video) => video.path), name: shelf.name })
+          }
+        >
+          Remove from Terso
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -388,6 +420,8 @@ export function FilmMenu({ path, entry, onPlay, children }: {
 }) {
   const { rewind, remove } = useHistoryStore.getState();
   const partway = progressOf(entry) > 0;
+  // Anywhere else, the history is all Terso has of it.
+  const inLibrary = useLibraryStore((state) => path !== null && state.videoAt.has(pathKey(path)));
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -414,9 +448,17 @@ export function FilmMenu({ path, entry, onPlay, children }: {
             Show in Explorer
           </ContextMenuItem>
         )}
-        {entry && (
-          <ContextMenuItem icon="close" onSelect={() => remove(entry.key)}>
+        {entry && (inLibrary || !path) && (
+          <ContextMenuItem icon="rewind" onSelect={() => remove(entry.key)}>
             Remove from history
+          </ContextMenuItem>
+        )}
+        {path && (
+          <ContextMenuItem
+            icon="close"
+            onSelect={() => showDialog({ kind: 'forget', paths: [path], name: titleOf(nameOf(path)) })}
+          >
+            Remove from Terso
           </ContextMenuItem>
         )}
       </ContextMenuContent>

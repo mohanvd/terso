@@ -9,6 +9,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { showDialog } from '@/components/library/dialogs';
 import { Scroller, useRows } from '@/components/ui/scroller';
 import { nameOf, pathKey, stemOf } from '@/lib/identity';
 import { upcoming } from '@/lib/queue';
@@ -226,6 +227,12 @@ function Entry({
           <ContextMenuSeparator />
           <ContextMenuItem icon="playlistRemove" shortcut="Del" onSelect={onRemove}>
             Remove from this list
+          </ContextMenuItem>
+          <ContextMenuItem
+            icon="close"
+            onSelect={() => showDialog({ kind: 'forget', paths: [path], name: stemOf(nameOf(path)) })}
+          >
+            Remove from Terso
           </ContextMenuItem>
         </ContextMenuContent>
       )}

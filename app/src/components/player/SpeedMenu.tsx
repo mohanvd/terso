@@ -30,7 +30,6 @@ export function SpeedMenu({
 }) {
   const menu = useExclusiveMenu('speed');
   const rate = usePlaybackRate();
-  const { setRate } = usePlayerActions();
   const onBar = besideBar && LECTURE_SPEEDS.some((speed) => isSpeed(rate, speed));
 
   return (
@@ -51,23 +50,34 @@ export function SpeedMenu({
       </Tooltip>
 
       <PopoverContent className="w-52">
-        {SPEEDS.map((speed) => (
-          <MenuItem key={speed} active={isSpeed(rate, speed)} onSelect={() => setRate(speed)}>
-            {formatSpeed(speed)}
-          </MenuItem>
-        ))}
-        <MenuSeparator />
-        {/* Some lecturers sit right between 1.5 and 1.75. */}
-        <MenuSlider
-          label="Exactly"
-          value={rate}
-          min={0.25}
-          max={4}
-          step={0.05}
-          format={formatSpeed}
-          onChange={(next) => setRate(Math.round(next * 100) / 100)}
-        />
+        <SpeedChoices />
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Every speed there is, wherever it is chosen. */
+export function SpeedChoices() {
+  const rate = usePlaybackRate();
+  const { setRate } = usePlayerActions();
+  return (
+    <>
+      {SPEEDS.map((speed) => (
+        <MenuItem key={speed} active={isSpeed(rate, speed)} onSelect={() => setRate(speed)}>
+          {formatSpeed(speed)}
+        </MenuItem>
+      ))}
+      <MenuSeparator />
+      {/* Some lecturers sit right between 1.5 and 1.75. */}
+      <MenuSlider
+        label="Exactly"
+        value={rate}
+        min={0.25}
+        max={4}
+        step={0.05}
+        format={formatSpeed}
+        onChange={(next) => setRate(Math.round(next * 100) / 100)}
+      />
+    </>
   );
 }

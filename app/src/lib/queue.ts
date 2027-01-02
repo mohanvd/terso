@@ -5,6 +5,8 @@
  * takes a queue and returns a new one; nothing here knows what a player is.
  */
 
+import { pathKey } from './identity.ts';
+
 export type Repeat = 'off' | 'all' | 'one';
 
 export interface Queue {
@@ -205,9 +207,10 @@ export const upcoming = (queue: Queue): readonly number[] => queue.order.slice(q
  */
 export function adopt(queue: Queue, items: readonly string[]): Queue {
   const playing = current(queue);
-  const at = playing === null ? -1 : items.indexOf(playing);
-  if (at === -1 || queue.items.length !== 1) return queue;
-  return start(queue, items, at);
+  if (playing === null || queue.items.length !== 1) return queue;
+  // Windows may have handed the file over in another case than the folder has it.
+  const at = items.findIndex((item) => pathKey(item) === pathKey(playing));
+  return at === -1 ? queue : start(queue, items.with(at, playing), at);
 }
 
 /**

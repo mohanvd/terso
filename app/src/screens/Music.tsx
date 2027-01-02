@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { Hit } from '@/components/ui/hit';
 import { Icon } from '@/components/ui/icons';
+import { useRows } from '@/components/ui/scroller';
 import { musicFormat, type SongFormat } from '@/desktop';
 import { count, formatLength } from '@/lib/format';
 import {
@@ -21,12 +22,14 @@ import {
   type Song,
   type SongOrder,
 } from '@/lib/library';
+import { nameOf, pathKey, stemOf } from '@/lib/identity';
 import { listOf } from '@/lib/navigation';
 import { useLibraryStore } from '@/store/libraryStore';
-import { usePlaylistStore, usePlaylistTracks, type Playlist } from '@/store/playlistStore';
+import { usePlaylistLost, usePlaylistStore, usePlaylistTracks, type Lost, type Playlist } from '@/store/playlistStore';
 import { useSession } from '@/store/sessionStore';
 import { readSaved, save } from '@/store/storage';
 import { useViewStore } from '@/store/viewStore';
+import { lookFor, useWhereStore } from '@/store/whereStore';
 import { Nothing } from './Nothing';
 import { PageHead } from './PageHead';
 
@@ -247,7 +250,7 @@ function OneAlbum({ album }: { album: Album }) {
             </div>
           </header>
         </ContextMenuTrigger>
-        <SongMenu songs={songs} onPlay={() => play(songs, 0, title, list)} places={false} />
+        <SongMenu songs={songs} onPlay={() => play(songs, 0, title, list)} name={title} places={false} />
       </ContextMenu>
       <List songs={songs} label={title} list={list} columns={['number', 'plays']} artist={album.artist} discs={discs} live />
     </>
@@ -311,7 +314,7 @@ function OnePlaylist({ list }: { list: Playlist }) {
   const songs = React.useMemo(() => tracks.map((track) => track.song), [tracks]);
   // A track whose file is missing is not drawn, so a row is not a position in the list.
   const place = (row: number) => tracks[row]!.at;
-  const lost = list.paths.length - tracks.length;
+  const lost = usePlaylistLost(list);
   return (
     <>
       <PageHead
@@ -319,7 +322,7 @@ function OnePlaylist({ list }: { list: Playlist }) {
         facts={[
           count(songs.length, 'song'),
           formatLength(totalOf(songs)),
-          lost > 0 ? `${lost} not in the library` : '',
+          lost.length > 0 ? `${lost.length} not in the library` : '',
         ]}
       >
         <Hit label="Rename" icon="edit" onClick={() => showDialog({ kind: 'rename-playlist', list })} />
@@ -327,7 +330,7 @@ function OnePlaylist({ list }: { list: Playlist }) {
         <Hit label="Delete" icon="remove" onClick={() => showDialog({ kind: 'delete-playlist', list })} />
         <PlayAll songs={songs} label={list.name} list={listOf('playlists', list.id)} />
       </PageHead>
-      {songs.length === 0 ? (
+      {list.paths.length === 0 ? (
         <p className="text-fg-muted">Add songs from their menu, under Add to playlist</p>
       ) : (
         <List
@@ -339,6 +342,55 @@ function OnePlaylist({ list }: { list: Playlist }) {
           onMove={(from, to) => void move(list.id, place(from), place(to))}
         />
       )}
+      {lost.length > 0 && <NotHere list={list} lost={lost} />}
     </>
+  );
+}
+
+const LOST_ROW = 44;
+
+/**
+ * What a playlist names and the library has not got, and why.
+ *
+ * Kept in the list, because a drive may be plugged back in and a folder added.
+ * It used to be only a number, with no way to see what it was or be rid of it.
+ */
+function NotHere({ list, lost }: { list: Playlist; lost: readonly Lost[] }) {
+  const { gone, away } = useWhereStore();
+  const { removeAt } = usePlaylistStore.getState();
+  const heights = React.useMemo(() => lost.map(() => LOST_ROW), [lost]);
+  const rows = useRows(heights);
+  React.useEffect(() => void lookFor(lost.map(({ path }) => path)), [lost]);
+  const why = (path: string) => {
+    const key = pathKey(path);
+    return gone.has(key) ? 'Deleted or moved' : away.has(key) ? 'Not connected' : 'Not in a watched folder';
+  };
+  return (
+    <section aria-label="Not in the library" className="mt-7">
+      <div className="mb-1.5 flex items-center justify-between gap-4">
+        <h2 className="text-[15px] font-semibold text-fg">Not in the library</h2>
+        <Button variant="secondary" size="sm" onClick={() => void removeAt(list.id, lost.map(({ at }) => at))}>
+          Remove all from this list
+        </Button>
+      </div>
+      <div ref={rows.ref} role="list" className="relative" style={{ height: rows.height }}>
+        {rows.visible.map(({ at: row, top }) => {
+          const { path, at } = lost[row]!;
+          const name = stemOf(nameOf(path));
+          return (
+            <div
+              key={at}
+              role="listitem"
+              className="absolute inset-x-0 flex items-center gap-4 rounded-[6px] pl-3 hover:bg-hover"
+              style={{ top, height: LOST_ROW }}
+            >
+              <bdi className="min-w-0 flex-1 truncate text-fg-subtle" title={path}>{name}</bdi>
+              <span className="shrink-0 text-[12px] text-fg-muted">{why(path)}</span>
+              <Hit label={`Remove ${name}`} icon="close" size={14} onClick={() => void removeAt(list.id, [at])} />
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import {
+  libraryForget,
   libraryIndex,
   libraryKind,
+  libraryRestore,
   libraryScan,
   libraryUnwatch,
   libraryWatch,
@@ -41,23 +43,30 @@ interface LibraryState extends Shape {
   /** A scan somebody is waiting for. The quiet ones at startup do not set it. */
   scanning: boolean;
   progress: ScanProgress | null;
-  /** Watched folders that could not be read last time. */
+  /** Watched folders that could not be read last time. What was in them is kept. */
   missing: string[];
+  /** Watched folders that were deleted or moved. */
+  gone: string[];
 
   load: () => Promise<void>;
   /** Look at the folders again. `quietly` is for the scans nobody asked for. */
   scan: (how?: { quietly?: boolean }) => Promise<void>;
   addFolder: (folder: string) => Promise<boolean>;
   removeFolder: (folder: string) => Promise<void>;
+  /** Take files out and keep them out. The files themselves are not touched. */
+  forget: (paths: string[]) => Promise<void>;
+  /** Bring back everything that was taken out by hand. */
+  restore: () => Promise<void>;
   /** Say what a folder holds, over what was worked out from its contents. */
   setKind: (folder: string, kind: Kind) => Promise<void>;
 }
 
-function shape({ folders, kinds, songs, videos }: LibraryIndex): Shape {
+function shape({ folders, kinds, hidden, songs, videos }: LibraryIndex): Shape {
   const albums = albumsOf(songs, folders);
   return {
     folders,
     kinds,
+    hidden,
     songs,
     videos,
     albums,
@@ -72,11 +81,12 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
   let running: Promise<void> | null = null;
 
   return {
-    ...shape({ folders: [], kinds: {}, songs: [], videos: [] }),
+    ...shape({ folders: [], kinds: {}, hidden: [], songs: [], videos: [] }),
     loaded: false,
     scanning: false,
     progress: null,
     missing: [],
+    gone: [],
 
     load: async () => set({ ...shape(await libraryIndex()), loaded: true }),
 
@@ -91,8 +101,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
       const stop = onLibraryScan((progress) => set({ progress }));
       running = (async () => {
         try {
-          const { changed, missing } = await libraryScan();
-          set({ missing });
+          const { changed, missing, gone } = await libraryScan();
+          set({ missing, gone });
           if (changed || !get().loaded) await get().load();
         } finally {
           stop();
@@ -116,6 +126,17 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
       await get().load();
     },
 
+    forget: async (paths) => {
+      await libraryForget(paths);
+      await get().load();
+    },
+
+    restore: async () => {
+      await libraryRestore();
+      await get().load();
+      await get().scan();
+    },
+
     setKind: async (folder, kind) => {
       await libraryKind(folder, kind);
       await get().load();
@@ -126,26 +147,3 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
 /** The library's record of a track, however its path happens to be written. */
 export const songAt = (path: string): Song | undefined =>
   useLibraryStore.getState().songAt.get(pathKey(path));
-
-const RESCAN_AFTER_MS = 60_000;
-
-/**
- * Keep the library true without being asked.
- *
- * Folders are looked at when Terso starts and when it is come back to, which
- * is when a file could have been added. Unchanged files are not read again, so
- * an ordinary look costs a walk of the folders and nothing else.
- */
-export function followLibrary(): () => void {
-  const { load, scan } = useLibraryStore.getState();
-  let last = 0;
-  const look = () => {
-    if (Date.now() - last < RESCAN_AFTER_MS) return;
-    last = Date.now();
-    if (useLibraryStore.getState().folders.length === 0) return;
-    void scan({ quietly: true }).catch((err) => console.warn('Quiet scan:', err));
-  };
-  void load().then(look);
-  window.addEventListener('focus', look);
-  return () => window.removeEventListener('focus', look);
-}

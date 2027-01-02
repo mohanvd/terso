@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Still } from '@/components/library/Artwork';
 import {
-  AlbumCard, CardRow, FilmMenu, Meter, ShelfCard, stillAt, useEntry, VideoCard, walk,
+  AlbumCard, AWAY, CardRow, FilmMenu, Meter, ShelfCard, stillAt, useEntry, VideoCard, walk,
 } from '@/components/library/Cards';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icons';
@@ -15,16 +15,18 @@ import { useLibraryStore } from '@/store/libraryStore';
 import { useSession } from '@/store/sessionStore';
 import { useSettings } from '@/store/settingsStore';
 import { useSpeedIn } from '@/store/speedStore';
+import { useIsAway, useWhereStore } from '@/store/whereStore';
 
 /** What to go on with, what is new, and what was played. A section with nothing in it is not drawn. */
 export function Home() {
   const { folders, albums, sorted, songs, videos, loaded, scanning } = useLibraryStore();
   const entries = useHistoryStore((state) => state.entries);
   const resumeAfter = useSettings((state) => state.resumeAfter);
+  const gone = useWhereStore((state) => state.gone);
 
   const going = React.useMemo(
-    () => goingOn(entries, sorted, resumeAfter).slice(0, 4),
-    [entries, sorted, resumeAfter],
+    () => goingOn(entries, sorted, resumeAfter, gone).slice(0, 4),
+    [entries, sorted, resumeAfter, gone],
   );
   const fresh = React.useMemo(
     () => addedThisWeek(sorted, albums, Date.now() / 1000),
@@ -110,9 +112,10 @@ const NoFolders = () => (
 );
 
 /** What a thing is called, where it belongs, and how much of it is left. */
-function useWords({ kind, name, shelf, number, position, duration }: Going) {
+function useWords({ kind, name, path, shelf, number, position, duration }: Going) {
   const rate = useSpeedIn(kind === 'course' ? shelf!.id : null);
-  const time = timeLeft(duration, position, rate);
+  const away = useIsAway()(path);
+  const time = away ? AWAY.toLowerCase() : timeLeft(duration, position, rate);
   if (kind === 'course') {
     return {
       title: lessonTitle(name),

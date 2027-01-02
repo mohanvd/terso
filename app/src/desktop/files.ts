@@ -44,13 +44,17 @@ export const folderPlaylist = (path: string): Promise<string[]> =>
 export const subtitlesBeside = (path: string): Promise<string[]> =>
   ask<string[]>('subtitles_beside', [], { path });
 
+/** `gone` is deleted or moved. `away` is on a drive or a server that is not connected. */
+export type Where = 'there' | 'gone' | 'away';
+
 /**
- * Whether a file is still where it was.
+ * Where each of these is, in the order given.
  *
- * True when there is no way to find out: "it has been deleted" is a strong
- * claim, and a wrong one sends somebody looking for a file that never moved.
+ * Nothing at all when there is no way to find out: "it has been deleted" is a
+ * strong claim, and a wrong one sends somebody looking for a file that never
+ * moved.
  */
-export const fileIsThere = (path: string): Promise<boolean> => ask('file_is_there', true, { path });
+export const filesWhere = (paths: string[]): Promise<Where[]> => ask<Where[]>('files_where', [], { paths });
 
 /** What says this is the same file under another name. Null when it could not be read. */
 export const fileFingerprint = (path: string): Promise<string | null> =>

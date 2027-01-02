@@ -2,11 +2,14 @@ import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { folderPlaylist } from '@/desktop';
 import type { MediaSourceInput } from '@/engine/types';
-import { nameOf } from '@/lib/identity';
+import { nameOf, pathKey } from '@/lib/identity';
 import { isSoundOnly } from '@/lib/media';
+import { listOf } from '@/lib/navigation';
 import * as queue from '@/lib/queue';
 import type { Queue, Repeat } from '@/lib/queue';
+import { forgetFiles } from './forgetting';
 import { useHistoryStore } from './historyStore';
+import { useLibraryStore } from './libraryStore';
 import { notify } from './noticeStore';
 import { useIsPaused, usePlayerStore } from './playerStore';
 import { settings } from './settingsStore';
@@ -50,6 +53,8 @@ interface SessionState {
   playNext: (paths: readonly string[]) => void;
   append: (paths: readonly string[]) => void;
   removeAt: (at: number) => void;
+  /** Take these files out of what is still to come, and of what has been. */
+  drop: (keys: ReadonlySet<string>) => void;
   moveUpcoming: (from: number, to: number) => void;
   clearUpcoming: () => void;
   toggleShuffle: () => void;
@@ -107,6 +112,36 @@ export const useSession = create<SessionState>((set, get) => {
     if (from === 'list' || isMusic(source)) save(MODES, { shuffle: next.shuffle, repeat: next.repeat });
   };
 
+  /** What to say about a song that would not play. It has no screen to say it on. */
+  const tell = (source: MediaSourceInput) => {
+    const { lost } = usePlayerStore.getState();
+    if (lost === 'away') notify(`${source.name} is on a drive that is not connected`);
+    else if (lost === 'gone' && source.kind === 'path') {
+      const { path } = source;
+      notify(`${source.name} is no longer where it was`, {
+        label: 'Remove from Terso',
+        run: () => void forgetFiles([path]),
+      });
+    } else notify(`Could not play ${source.name}`);
+  };
+
+  /**
+   * Put the rest of a file's folder around it, once it has been read. The file
+   * does not wait for that.
+   *
+   * A song brings songs: a folder of downloads may hold films as well, and
+   * nobody listening asked for one. What was taken out by hand stays out.
+   */
+  const lineUp = async (path: string) => {
+    const songs = isSoundOnly(path);
+    const hidden = new Set(useLibraryStore.getState().hidden.map(pathKey));
+    const beside = (await folderPlaylist(path)).filter(
+      (other) =>
+        pathKey(other) === pathKey(path) || ((!songs || isSoundOnly(other)) && !hidden.has(pathKey(other))),
+    );
+    if (get().from === 'folder') set((state) => ({ queue: queue.adopt(state.queue, beside) }));
+  };
+
   const alone = (path: string[] = []): Queue => queue.start(queue.EMPTY, path, 0);
 
   return {
@@ -119,10 +154,7 @@ export const useSession = create<SessionState>((set, get) => {
     openPath: (path) => {
       failures = 0;
       play(alone([path]), { from: 'folder', label: '', list: null });
-      // The folder follows once it has been read. The film does not wait for it.
-      void folderPlaylist(path).then((beside) => {
-        if (get().from === 'folder') set((state) => ({ queue: queue.adopt(state.queue, beside) }));
-      });
+      void lineUp(path);
     },
 
     openUrl: (url) => {
@@ -139,7 +171,16 @@ export const useSession = create<SessionState>((set, get) => {
     playList: (paths, at, label, list) => {
       if (paths.length === 0) return;
       failures = 0;
-      play(queue.start({ ...queue.EMPTY, ...savedModes() }, paths, at), { from: 'list', label, list: list ?? null });
+      /* An album of one is usually a single, in a folder of others like it, and
+         on its own it would leave nothing to go on to. A playlist of one is
+         what somebody made. */
+      const single = paths.length === 1 && list !== undefined && !list.startsWith(listOf('playlists', ''));
+      play(queue.start({ ...queue.EMPTY, ...savedModes() }, paths, at), {
+        from: single ? 'folder' : 'list',
+        label,
+        list: list ?? null,
+      });
+      if (single) void lineUp(paths[0]!);
     },
 
     playAll: (paths, label, list) => {
@@ -182,12 +223,12 @@ export const useSession = create<SessionState>((set, get) => {
       if (!source) return;
       if (from !== 'list') {
         // A film says why on its own screen, and waits. A song has no screen.
-        if (isMusic(source)) notify(`Could not play ${source.name}`);
+        if (isMusic(source)) tell(source);
         return;
       }
       failures += 1;
       const moved = failures < now.items.length ? queue.next(now) : null;
-      notify(`Could not play ${source.name}`);
+      tell(source);
       if (moved) play(moved);
     },
 
@@ -202,6 +243,14 @@ export const useSession = create<SessionState>((set, get) => {
       else set({ queue: queue.append(now, paths) });
     },
     removeAt: (at) => set((state) => ({ queue: queue.removeAt(state.queue, at) })),
+    drop: (keys) => {
+      let { queue: now } = get();
+      for (let at = now.items.length - 1; at >= 0; at -= 1) {
+        // The one playing stays, as it does when its own row is removed.
+        if (at !== queue.playingAt(now) && keys.has(pathKey(now.items[at]!))) now = queue.removeAt(now, at);
+      }
+      if (now !== get().queue) set({ queue: now });
+    },
     moveUpcoming: (from, to) =>
       set((state) => ({ queue: queue.moveUpcoming(state.queue, from, to) })),
     clearUpcoming: () =>

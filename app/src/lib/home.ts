@@ -26,9 +26,14 @@ export interface Going {
  *
  * One entry for a whole series or course: the episode that was left partway,
  * or the one after the last that was finished. A series with nothing after
- * that is over, and is not here.
+ * that is over, and is not here. Nor is a file in `gone`, which was deleted.
  */
-export function goingOn(entries: readonly Entry[], sorted: Sorted, after: number): Going[] {
+export function goingOn(
+  entries: readonly Entry[],
+  sorted: Sorted,
+  after: number,
+  gone: ReadonlySet<string> = new Set(),
+): Going[] {
   const shelves = new Map<string, { shelf: Shelf; at: number; kind: 'series' | 'course' }>();
   for (const [kind, list] of [['series', sorted.series], ['course', sorted.courses]] as const) {
     for (const shelf of list) {
@@ -41,7 +46,7 @@ export function goingOn(entries: readonly Entry[], sorted: Sorted, after: number
   const going: Going[] = [];
   const seen = new Set<string>();
   for (const entry of entries) {
-    if (entry.kind !== 'video') continue;
+    if (entry.kind !== 'video' || gone.has(entry.key)) continue;
     const place = shelves.get(entry.key);
     if (!place) {
       if (!started(entry)) continue;

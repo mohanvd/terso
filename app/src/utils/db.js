@@ -22,6 +22,32 @@ const BOOKMARKS_STORE = 'bookmarks';
 const RETIRED_STORES = ['folders', 'folderFiles', 'recentFiles'];
 
 /**
+ * Forget every bookmark made in these files. Never rejects: a database that is
+ * not there has nothing in it to forget.
+ *
+ * @param {string[]} keys
+ * @returns {Promise<void>}
+ */
+export async function forgetBookmarks(keys) {
+  const db = await openDB();
+  if (!db) return;
+  await new Promise((resolve) => {
+    try {
+      const deal = db.transaction(BOOKMARKS_STORE, 'readwrite');
+      deal.oncomplete = deal.onerror = deal.onabort = () => resolve(undefined);
+      const store = deal.objectStore(BOOKMARKS_STORE);
+      for (const key of keys) {
+        const found = store.index('videoKey').getAllKeys(key);
+        found.onsuccess = () => found.result.forEach((id) => store.delete(id));
+      }
+    } catch {
+      resolve(undefined);
+    }
+  });
+  db.close();
+}
+
+/**
  * @returns {Promise<IDBDatabase|null>}
  */
 export function openDB() {
