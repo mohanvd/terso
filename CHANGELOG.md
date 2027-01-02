@@ -8,6 +8,13 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.1] - 2027-01-02
+
+### Changed
+
+- The installer is one window with the name in the middle: no title bar, no
+  frame, round corners on Windows 11.
+
 ### Fixed
 
 - The uninstaller has Tape's icon, not the installer tool's own.
@@ -1160,7 +1167,8 @@ Choices made before this version are carried over the first time it runs.
   installed program, which is no longer a problem worth solving.
 - A router, for an application with one screen.
 
-[Unreleased]: https://github.com/mohanvd/tape/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/mohanvd/tape/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/mohanvd/tape/releases/tag/v0.14.1
 [0.14.0]: https://github.com/mohanvd/tape/releases/tag/v0.14.0
 [0.13.2]: https://github.com/mohanvd/terso/releases/tag/v0.13.2
 [0.13.1]: https://github.com/mohanvd/terso/releases/tag/v0.13.1

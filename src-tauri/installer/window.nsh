@@ -22,7 +22,6 @@
 !define WINDOW_GROUND_BGR 0x131516
 !define WINDOW_TRACK_BGR 0x2D3134
 !define WINDOW_ACCENT_BGR 0xE5EDF1
-!define WINDOW_MUTED_BGR 0x9CA5AB
 
 Var WindowScale ; what Windows is set to, in percent
 Var WindowBar
@@ -73,6 +72,9 @@ Function WindowShow
   ${For} $0 1 3
     GetDlgItem $1 $HWNDPARENT $0
     ShowWindow $1 ${SW_HIDE}
+    ; NSIS shows these again when an install fails, so they are left no size.
+    ; SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+    System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i 0, i 0, i 0x16)'
   ${Next}
   ${For} $0 1028 1050
     GetDlgItem $1 $HWNDPARENT $0
@@ -86,15 +88,29 @@ Function WindowShow
   ; SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
   System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i 0, i 0, i 0x16)'
 
-  ; The title bar in the same black, so the window reads as one piece. Windows
-  ; 10 takes the first of these and ignores the rest.
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 20, *i 1, i 4)'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 35, *i ${WINDOW_GROUND_BGR}, i 4)'
+  ; No title bar and no frame: the name is in the middle of the window already,
+  ; and none of its buttons did anything while files were being copied. What is
+  ; left of the style keeps the taskbar button, which still minimises it.
+  ; WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX | DS_MODALFRAME
+  System::Call 'user32::GetWindowLong(p $HWNDPARENT, i -16) i .r0'
+  IntOp $1 0x00C50080 ~
+  IntOp $0 $0 & $1
+  System::Call 'user32::SetWindowLong(p $HWNDPARENT, i -16, i r0)'
+  ; WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE
+  System::Call 'user32::GetWindowLong(p $HWNDPARENT, i -20) i .r0'
+  IntOp $1 0x301 ~
+  IntOp $0 $0 & $1
+  System::Call 'user32::SetWindowLong(p $HWNDPARENT, i -20, i r0)'
+  ; SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED
+  System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i 0, i 0, i 0x37)'
+
+  ; Round corners, the shadow that comes with them, and a hairline edge.
+  ; Windows 10 knows neither and leaves it square.
+  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 33, *i 2, i 4)'
   System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 34, *i ${WINDOW_TRACK_BGR}, i 4)'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 36, *i ${WINDOW_MUTED_BGR}, i 4)'
   SetCtlColors $HWNDPARENT "" ${WINDOW_GROUND}
 
-  ; 400 by 220 inside the frame, and still in the middle of the screen.
+  ; 460 by 380, and still in the middle of the screen.
   System::Call 'user32::GetWindowRect(p $HWNDPARENT, @ r0)'
   System::Call '*$0(i .r1, i .r2, i .r3, i .r4)'
   System::Call 'user32::GetClientRect(p $HWNDPARENT, @ r0)'
@@ -103,9 +119,9 @@ Function WindowShow
   IntOp $4 $4 - $2
   IntOp $5 $3 - $5 ; how much of that is frame
   IntOp $6 $4 - $6
-  !insertmacro WINDOW_PX $0 400
+  !insertmacro WINDOW_PX $0 460
   IntOp $5 $5 + $0
-  !insertmacro WINDOW_PX $0 220
+  !insertmacro WINDOW_PX $0 380
   IntOp $6 $6 + $0
   IntOp $3 $3 - $5
   IntOp $3 $3 / 2
@@ -134,7 +150,7 @@ Function WindowShow
     File "/oname=$PLUGINSDIR\lockup.bmp" "${WINDOW_ART}\lockup-100.bmp"
   ${EndIf}
   ; SS_BITMAP | SS_CENTERIMAGE. Its words are for a screen reader.
-  !insertmacro WINDOW_ADD $WindowName "STATIC" "${PRODUCTNAME}" 0x20E 0 42 400 62
+  !insertmacro WINDOW_ADD $WindowName "STATIC" "${PRODUCTNAME}" 0x20E 0 96 460 92
   SetCtlColors $WindowName "" ${WINDOW_GROUND}
   ; IMAGE_BITMAP, LR_LOADFROMFILE, then STM_SETIMAGE
   System::Call 'user32::LoadImage(p 0, t "$PLUGINSDIR\lockup.bmp", i 0, i 0, i 0, i 0x10) p .r0'
@@ -143,7 +159,7 @@ Function WindowShow
   ; A bar that moves without saying how far along it is. NSIS counts lines of
   ; the script, not bytes, so its own stood at 15% for nearly the whole install
   ; and then jumped to the end.
-  !insertmacro WINDOW_ADD $WindowBar "msctls_progress32" "" 0x9 80 128 240 4
+  !insertmacro WINDOW_ADD $WindowBar "msctls_progress32" "" 0x9 40 324 380 4
   System::Call 'uxtheme::SetWindowTheme(p $WindowBar, w "", w "")'
   ; Without its theme it has a sunken edge, which at this height is all of it.
   System::Call 'user32::SetWindowLong(p $WindowBar, i -20, i 0)'
@@ -157,15 +173,15 @@ Function WindowShow
   SendMessage $WindowBar 0x40A 1 $0
 
   ; SS_CENTER | SS_NOPREFIX
-  !insertmacro WINDOW_ADD $WindowWords "STATIC" "" 0x81 20 148 360 40
-  CreateFont $WindowFont "Segoe UI" 9 400
+  !insertmacro WINDOW_ADD $WindowWords "STATIC" "" 0x81 40 284 380 24
+  CreateFont $WindowFont "Segoe UI" 10 400
   SendMessage $WindowWords ${WM_SETFONT} $WindowFont 1
   SetCtlColors $WindowWords ${WINDOW_MUTED} ${WINDOW_GROUND}
   ReadRegStr $0 SHCTX "${UNINSTKEY}" "DisplayName"
   ${If} $0 == ""
-    SendMessage $WindowWords ${WM_SETTEXT} 0 "STR:Installing"
+    SendMessage $WindowWords ${WM_SETTEXT} 0 "STR:Installing ${PRODUCTNAME}"
   ${Else}
-    SendMessage $WindowWords ${WM_SETTEXT} 0 "STR:Updating to ${VERSION}"
+    SendMessage $WindowWords ${WM_SETTEXT} 0 "STR:Updating ${PRODUCTNAME} to ${VERSION}"
   ${EndIf}
 
   Pop $6
@@ -190,15 +206,15 @@ Function WindowLeave
   ShowWindow $WindowBar ${SW_HIDE}
   ; Most often a file that was in use, which NSIS has already named in a box.
   SendMessage $WindowWords ${WM_SETTEXT} 0 "STR:${PRODUCTNAME} was not installed.$\r$\nClose it if it is open, then try again."
-  !insertmacro WINDOW_PX $1 20
-  !insertmacro WINDOW_PX $2 112
-  !insertmacro WINDOW_PX $3 360
-  !insertmacro WINDOW_PX $4 36
+  !insertmacro WINDOW_PX $1 40
+  !insertmacro WINDOW_PX $2 236
+  !insertmacro WINDOW_PX $3 380
+  !insertmacro WINDOW_PX $4 44
   System::Call 'user32::SetWindowPos(p $WindowWords, p 0, i r1, i r2, i r3, i r4, i 0x14)'
   ; A button of ours, because NSIS writes "Cancel" on its own again as soon as
   ; this returns. It carries the same number, which is what closes the window.
   ; WS_TABSTOP | BS_DEFPUSHBUTTON
-  !insertmacro WINDOW_ADD $0 "BUTTON" "Close" 0x10001 156 162 88 28
+  !insertmacro WINDOW_ADD $0 "BUTTON" "Close" 0x10001 180 304 100 32
   System::Call 'user32::SetWindowLong(p r0, i -12, i 2)' ; GWL_ID
   SendMessage $0 ${WM_SETFONT} $WindowFont 1
   System::Call 'uxtheme::SetWindowTheme(p r0, w "DarkMode_Explorer", p 0)'
