@@ -8,6 +8,10 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Songs no longer show in a strip above the heading of their list while it scrolls.
+
 ## [0.13.1] - 2027-01-02
 
 ### Added
