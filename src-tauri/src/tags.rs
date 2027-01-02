@@ -101,6 +101,22 @@ pub fn read(path: &Path) -> Option<Tags> {
     })
 }
 
+/// The words of a song, where the file carries them. Timed or not: the two are
+/// written under the same name, and the page tells them apart.
+pub fn lyrics(path: &Path) -> Option<String> {
+    let file = open(path)?;
+    [ItemKey::Lyrics, ItemKey::UnsyncLyrics]
+        .into_iter()
+        .find_map(|key| {
+            file.tags()
+                .iter()
+                .flat_map(|tag| tag.get_strings(key))
+                .map(tidy)
+                .find(|text| !text.is_empty())
+                .map(str::to_owned)
+        })
+}
+
 /// How a song is stored, for the line that says so.
 #[derive(serde::Serialize, Clone, Debug, PartialEq)]
 pub struct Format {

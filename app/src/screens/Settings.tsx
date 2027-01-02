@@ -611,6 +611,8 @@ function SubtitlesSection() {
 
 function LibrarySection() {
   const { folders, songs, sorted, missing, gone, hidden, scanning, progress, scan, restore } = useLibraryStore();
+  const lyricsOnline = useSettings((s) => s.lyricsOnline);
+  const set = useSettings((s) => s.set);
   const trouble = (folder: string) =>
     gone.includes(folder) ? 'Not found' : missing.includes(folder) ? 'Not connected' : null;
   const tell = (err: unknown) => notify(reasonOf(err));
@@ -625,63 +627,76 @@ function LibrarySection() {
   const total = held.filter(([n]) => n > 0).map(([n, what]) => count(n, what));
 
   return (
-    <SettingsGroup
-      title="Folders"
-      footnote="Tape reads what is in these folders and remembers it. Removing one forgets what was in it. The files stay where they are."
-    >
-      <Row
-        label="Watched folders"
-        description={
-          scanning
-            ? progress
-              ? `Reading ${progress.done} of ${progress.total}`
-              : 'Looking through your folders'
-            : total.join(', ') || 'Nothing in the library yet'
-        }
-        keywords="library folders films series courses music scan watch add remove"
-        stacked
+    <>
+      <SettingsGroup
+        title="Folders"
+        footnote="Tape reads what is in these folders and remembers it. Removing one forgets what was in it. The files stay where they are."
       >
-        <div className="w-full">
-          {folders.map((folder) => (
-            <div key={folder} className="flex h-10 items-center gap-3 rounded-[6px] pl-2.5 hover:bg-hover">
-              <Icon name="folder" size={18} className="shrink-0 text-fg-muted" />
-              <bdi className="min-w-0 flex-1 truncate text-fg" title={folder}>
-                {folder}
-              </bdi>
-              {trouble(folder) && <span className="shrink-0 text-fg-muted">{trouble(folder)}</span>}
-              <Hit
-                label={`Remove ${folder}`}
-                icon="close"
-                size={14}
-                onClick={() => showDialog({ kind: 'remove-folder', folder })}
-              />
-            </div>
-          ))}
-          <div className="mt-2 flex gap-2">
-            <ActionButton onClick={() => void addFolder()} disabled={!isDesktop()}>
-              Add a folder
-            </ActionButton>
-            <ActionButton
-              onClick={() => void scan().catch(tell)}
-              disabled={scanning || folders.length === 0}
-            >
-              Look for changes
-            </ActionButton>
-          </div>
-        </div>
-      </Row>
-      {hidden.length > 0 && (
         <Row
-          label="Removed by hand"
-          description={`${count(hidden.length, 'file')} in these folders ${hidden.length === 1 ? 'is' : 'are'} kept out of the library`}
-          keywords="hidden removed restore bring back library"
+          label="Watched folders"
+          description={
+            scanning
+              ? progress
+                ? `Reading ${progress.done} of ${progress.total}`
+                : 'Looking through your folders'
+              : total.join(', ') || 'Nothing in the library yet'
+          }
+          keywords="library folders films series courses music scan watch add remove"
+          stacked
         >
-          <ActionButton onClick={() => void restore().catch(tell)} disabled={scanning}>
-            Bring back
-          </ActionButton>
+          <div className="w-full">
+            {folders.map((folder) => (
+              <div key={folder} className="flex h-10 items-center gap-3 rounded-[6px] pl-2.5 hover:bg-hover">
+                <Icon name="folder" size={18} className="shrink-0 text-fg-muted" />
+                <bdi className="min-w-0 flex-1 truncate text-fg" title={folder}>
+                  {folder}
+                </bdi>
+                {trouble(folder) && <span className="shrink-0 text-fg-muted">{trouble(folder)}</span>}
+                <Hit
+                  label={`Remove ${folder}`}
+                  icon="close"
+                  size={14}
+                  onClick={() => showDialog({ kind: 'remove-folder', folder })}
+                />
+              </div>
+            ))}
+            <div className="mt-2 flex gap-2">
+              <ActionButton onClick={() => void addFolder()} disabled={!isDesktop()}>
+                Add a folder
+              </ActionButton>
+              <ActionButton
+                onClick={() => void scan().catch(tell)}
+                disabled={scanning || folders.length === 0}
+              >
+                Look for changes
+              </ActionButton>
+            </div>
+          </div>
         </Row>
-      )}
-    </SettingsGroup>
+        {hidden.length > 0 && (
+          <Row
+            label="Removed by hand"
+            description={`${count(hidden.length, 'file')} in these folders ${hidden.length === 1 ? 'is' : 'are'} kept out of the library`}
+            keywords="hidden removed restore bring back library"
+          >
+            <ActionButton onClick={() => void restore().catch(tell)} disabled={scanning}>
+              Bring back
+            </ActionButton>
+          </Row>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title="Lyrics">
+        <Row
+          label="Find lyrics online"
+          description="For a song with none in its file or beside it, while its lyrics are open. Sends the title, artist and length to lrclib.net, and keeps what it finds on this PC."
+          keywords="lyrics words lrc lrclib internet music songs privacy"
+          onReset={useResetter('lyricsOnline')}
+        >
+          <Switch label="Find lyrics online" checked={lyricsOnline} onChange={(value) => set({ lyricsOnline: value })} />
+        </Row>
+      </SettingsGroup>
+    </>
   );
 }
 

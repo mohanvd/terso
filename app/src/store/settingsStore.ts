@@ -48,6 +48,8 @@ export interface Settings {
   resumeAfter: number;
   /** When a file ends, start the next one in its folder. */
   autoAdvance: boolean;
+  /** Ask LRCLIB for the words of a song that has none. Off until somebody says so. */
+  lyricsOnline: boolean;
   /** Whether the interface animates. `system` follows Windows. */
   motion: Motion;
   /** Play films with libmpv. Off, everything plays as it did before 0.12. */
@@ -75,6 +77,7 @@ export const DEFAULTS: Settings = {
   resume: true,
   resumeAfter: 15,
   autoAdvance: true,
+  lyricsOnline: false,
   motion: 'system',
   newEngine: true,
   fit: 'contain',
@@ -165,6 +168,7 @@ function validate(saved: Record<string, unknown>): Settings {
     resume: typeof saved.resume === 'boolean' ? saved.resume : DEFAULTS.resume,
     resumeAfter: oneOf(saved.resumeAfter, CHOICES.resumeAfter, DEFAULTS.resumeAfter as 15),
     autoAdvance: typeof saved.autoAdvance === 'boolean' ? saved.autoAdvance : DEFAULTS.autoAdvance,
+    lyricsOnline: typeof saved.lyricsOnline === 'boolean' ? saved.lyricsOnline : DEFAULTS.lyricsOnline,
     motion: oneOf(saved.motion, ['system', 'reduce', 'full'] as const, DEFAULTS.motion),
     newEngine: typeof saved.newEngine === 'boolean' ? saved.newEngine : DEFAULTS.newEngine,
     fit: oneOf(saved.fit, ['contain', 'cover'] as const, DEFAULTS.fit),

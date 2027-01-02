@@ -4,7 +4,7 @@ import { ShuffleToggle } from '@/components/library/PlayAll';
 import { Hit } from '@/components/ui/hit';
 import { Icon } from '@/components/ui/icons';
 import { Tooltip } from '@/components/ui/tooltip';
-import { toggleQueue, useRoomForQueue } from '@/features/useMedia';
+import { togglePanel, usePanel } from '@/features/useMedia';
 import { toggleMini } from '@/features/mini';
 import type { Song } from '@/lib/library';
 import { stemOf } from '@/lib/identity';
@@ -37,8 +37,7 @@ export function Transport({
   const paused = useIsPaused();
   const { togglePlay } = usePlayerActions();
   const queue = useQueueControls();
-  const room = useRoomForQueue();
-  const queueOpen = useViewStore((state) => (room ? state.queueOpen : state.queueOver));
+  const panel = usePanel();
 
   return (
     <footer
@@ -74,11 +73,18 @@ export function Transport({
           className="max-[759px]:hidden"
         />
         <Hit
-          label={queueOpen ? 'Hide the queue' : 'Show the queue'}
-          icon="queue"
-          pressed={queueOpen}
+          label={panel === 'lyrics' ? 'Hide the lyrics' : 'Lyrics'}
+          icon="lyrics"
+          pressed={panel === 'lyrics'}
           dot
-          onClick={toggleQueue}
+          onClick={() => togglePanel('lyrics')}
+        />
+        <Hit
+          label={panel === 'queue' ? 'Hide the queue' : 'Show the queue'}
+          icon="queue"
+          pressed={panel === 'queue'}
+          dot
+          onClick={() => togglePanel('queue')}
         />
         {extra}
         <Hit label="Mini player" icon="miniPlayer" shortcut="Ctrl M" onClick={() => void toggleMini()} className="max-[899px]:hidden" />

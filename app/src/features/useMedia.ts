@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useViewStore } from '@/store/viewStore';
+import { useViewStore, type Panel } from '@/store/viewStore';
 
 /** Follow a media query. */
 export function useMedia(query: string): boolean {
@@ -16,13 +16,19 @@ export function useMedia(query: string): boolean {
 /** Too narrow for the sidebar's words. It becomes a strip of icons. */
 export const useNarrow = (): boolean => useMedia('(max-width: 899px)');
 
-/** Wide enough for a queue beside the page. */
-const ROOM_FOR_QUEUE = '(min-width: 1180px)';
-export const useRoomForQueue = (): boolean => useMedia(ROOM_FOR_QUEUE);
+/** Wide enough for a panel beside the page. */
+const ROOM_FOR_PANEL = '(min-width: 1180px)';
+export const useRoomForPanel = (): boolean => useMedia(ROOM_FOR_PANEL);
 
-/** Show or hide the queue, whichever way this window shows it. */
-export function toggleQueue(): void {
-  const { queueOver, setQueueOver, toggleQueue: toggleDocked } = useViewStore.getState();
-  if (window.matchMedia(ROOM_FOR_QUEUE).matches) toggleDocked();
-  else setQueueOver(!queueOver);
+/** What the panel shows, whichever way this window shows it. */
+export function usePanel(): Panel | null {
+  const room = useRoomForPanel();
+  return useViewStore((state) => (room ? state.panel : state.panelOver));
+}
+
+/** Show this in the panel, or put the panel away if it is there already. */
+export function togglePanel(which: Panel): void {
+  const { panel, panelOver, setPanel, setPanelOver } = useViewStore.getState();
+  if (window.matchMedia(ROOM_FOR_PANEL).matches) setPanel(panel === which ? null : which);
+  else setPanelOver(panelOver === which ? null : which);
 }

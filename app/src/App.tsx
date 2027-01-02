@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Dialogs } from '@/components/library/dialogs';
+import { LyricsPanel } from '@/components/player/Lyrics';
 import { PlayerSurface } from '@/components/player/PlayerSurface';
 import { Queue } from '@/components/frame/Queue';
 import { Sidebar } from '@/components/frame/Sidebar';
@@ -13,7 +14,7 @@ import { useMiniWindow } from '@/features/mini';
 import { dropped } from '@/features/dropped';
 import { useSavedLevels } from '@/features/playback/usePlaybackMemory';
 import { useLiveColour } from '@/features/useLiveColour';
-import { useRoomForQueue } from '@/features/useMedia';
+import { usePanel, useRoomForPanel } from '@/features/useMedia';
 import { useWindowHabits } from '@/features/useWindowHabits';
 import { Library } from '@/screens/Library';
 import SettingsScreen from '@/screens/Settings';
@@ -32,8 +33,10 @@ export default function App() {
   const updates = useUpdates();
   const [dragging, setDragging] = React.useState(false);
   const playingMusic = isMusic(source);
-  const room = useRoomForQueue();
-  const queueOpen = useViewStore((state) => (room ? state.queueOpen : state.queueOver)) && playingMusic && !player;
+  const room = useRoomForPanel();
+  const wanted = usePanel();
+  const panel = playingMusic && !player ? wanted : null;
+  const closePanel = () => useViewStore.getState().setPanelOver(null);
   const mini = useViewStore((state) => state.mini);
   const searchOpen = useViewStore((state) => state.searchOpen);
   const onAlbum = !settings && page.section === 'albums' && page.id !== null;
@@ -81,7 +84,7 @@ export default function App() {
               onAlbum ? 'bg-live-ground' : 'bg-base',
             )}
           >
-            <Strip buttons={!(room && queueOpen)} />
+            <Strip buttons={!(room && panel)} />
             <main className="relative min-h-0 flex-1">
               {settings ? (
                 <SettingsScreen updates={{ ...updates, onInstall: () => void updates.install() }} />
@@ -90,7 +93,8 @@ export default function App() {
               )}
             </main>
           </div>
-          {queueOpen && <Queue docked={room} onClose={() => useViewStore.getState().setQueueOver(false)} />}
+          {panel === 'queue' && <Queue docked={room} onClose={closePanel} />}
+          {panel === 'lyrics' && source && <LyricsPanel source={source} docked={room} onClose={closePanel} />}
         </div>
         {/* A film covers the frame. Music adds the transport under it, or covers it too. */}
         {source && (

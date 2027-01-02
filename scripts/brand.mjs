@@ -274,7 +274,6 @@ write(at('app', 'public', 'favicon.svg'), iconSmall);
 /* ── The website ── */
 
 write(at('site', 'public', 'favicon.svg'), iconSmall);
-write(at('site', 'public', 'tape.svg'), icon);
 write(at('site', 'public', 'apple-touch-icon.png'), png(icon.replace(/ rx="[^"]+"/, ''), 180));
 write(at('site', 'public', 'og-image.png'), png(read(brand('social', 'og-image.svg')), 1200));
 

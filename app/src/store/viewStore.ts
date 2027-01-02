@@ -6,13 +6,23 @@ import { readSaved, save } from './storage';
 import { settings } from './settingsStore';
 
 const QUEUE = 'cadence-queue-open';
+const LYRICS = 'cadence-lyrics-large';
 const MINI_TALL = 'cadence-mini-tall';
 
+/** What the panel beside the page shows. */
+export type Panel = 'queue' | 'lyrics';
+
+/** It was once the queue or nothing, and was kept as yes or no. */
+const panelFrom = (saved: unknown): Panel | null =>
+  saved === false ? null : saved === 'lyrics' ? 'lyrics' : 'queue';
+
 interface ViewState extends Trail {
-  /** The panel of what plays next, beside the page. */
-  queueOpen: boolean;
+  /** The panel beside the page. */
+  panel: Panel | null;
   /** The same panel, over the page in a window too narrow for both. */
-  queueOver: boolean;
+  panelOver: Panel | null;
+  /** The words beside the sleeve, where what is playing fills the window. */
+  lyricsLarge: boolean;
   /** The search box, which lies over whatever is open. */
   searchOpen: boolean;
   /** The window is the mini player. */
@@ -29,8 +39,9 @@ interface ViewState extends Trail {
   forward: () => void;
   /** Nothing is playing any more. */
   forgetPlayer: () => void;
-  toggleQueue: () => void;
-  setQueueOver: (open: boolean) => void;
+  setPanel: (panel: Panel | null) => void;
+  setPanelOver: (panel: Panel | null) => void;
+  setLyricsLarge: (open: boolean) => void;
   setSearch: (open: boolean) => void;
   setMini: (mini: boolean) => void;
   setMiniTall: (tall: boolean) => void;
@@ -38,10 +49,11 @@ interface ViewState extends Trail {
 
 const START: Record<string, Section> = { home: 'home', music: 'albums' };
 
-export const useViewStore = create<ViewState>((set, get) => ({
+export const useViewStore = create<ViewState>((set) => ({
   ...trail.begin(START[settings().startScreen] ?? 'home'),
-  queueOpen: readSaved(QUEUE) !== false,
-  queueOver: false,
+  panel: panelFrom(readSaved(QUEUE)),
+  panelOver: null,
+  lyricsLarge: readSaved(LYRICS) === true,
   searchOpen: false,
   mini: false,
   miniTall: readSaved(MINI_TALL) === true,
@@ -55,12 +67,15 @@ export const useViewStore = create<ViewState>((set, get) => ({
   forward: () => set((state) => trail.forward(state)),
   forgetPlayer: () => set((state) => trail.withoutPlayer(state)),
 
-  toggleQueue: () => {
-    const open = !get().queueOpen;
-    set({ queueOpen: open });
-    save(QUEUE, open);
+  setPanel: (panel) => {
+    set({ panel });
+    save(QUEUE, panel ?? false);
   },
-  setQueueOver: (queueOver) => set({ queueOver }),
+  setPanelOver: (panelOver) => set({ panelOver }),
+  setLyricsLarge: (lyricsLarge) => {
+    set({ lyricsLarge });
+    save(LYRICS, lyricsLarge);
+  },
   // Neither of these fits in the mini player, so they bring the window back.
   setSearch: (searchOpen) => set(searchOpen ? { searchOpen, mini: false } : { searchOpen }),
   setMini: (mini) => set({ mini }),
